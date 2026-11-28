@@ -231,8 +231,8 @@ export const copy = {
       {
         q: { zh: '怎么联系你？', en: 'How can I reach you?' } as L,
         a: {
-          zh: '邮箱 cindyring_dream@outlook.com，或页脚的电话 / 微信二维码；GitHub 是 CindyRIng。',
-          en: 'Email cindyring_dream@outlook.com, or use the phone / WeChat QR in the footer. GitHub: CindyRIng.',
+          zh: '邮箱在页脚，点一下就能复制；也可以打电话或扫码加微信。GitHub 是 CindyRIng。',
+          en: 'Email is in the footer (click to copy); or use the phone / WeChat QR there. GitHub: CindyRIng.',
         } as L,
       },
     ],

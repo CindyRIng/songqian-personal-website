@@ -2,7 +2,7 @@
 
 The personal site of **宋谦 (Song Qian)** — account manager at [Fumamx](https://www.fumamx.com) in Shijiazhuang, 2026 graduate in IoT engineering, and someone who writes tools, keeps a diary, reads software architecture and calculus, and plays tennis.
 
-Not a portfolio template: a content-first site built from an Obsidian vault of **392 days of journaling, 561 notes and 43 project logs**. Chinese is the primary language; the ten essays are also available in English under `/en/`. It also hosts a practical Chinese **外贸 (foreign-trade) knowledge cluster** — lead generation, customer-management systems, cold outreach, Canton Fair follow-up and AI — plus an independent consulting page, a **build-notes section** distilled from 哥飞's 867-article methodology, six topic hubs, and a small free quote calculator.
+Not a portfolio template: a content-first site built from an Obsidian vault of **392 days of journaling, 561 notes and 43 project logs**. Chinese is the primary language; the ten essays are also available in English under `/en/`. It also hosts a practical Chinese **外贸 (foreign-trade) knowledge cluster** — lead generation, customer-management systems, cold outreach, Canton Fair follow-up and AI — plus an independent consulting page, a **build-notes section** distilled from 哥飞's 867-article methodology, six topic hubs, a small free quote calculator, and a **field-log section of 40 first-person pieces** grounded in real days (sales calls, customers, commute, tennis).
 
 **Live:** https://songqian.me · **Repo:** https://github.com/CindyRIng/songqian-personal-website
 
@@ -32,6 +32,10 @@ Not a portfolio template: a content-first site built from an Obsidian vault of *
 | --- | --- |
 | ![Topics](docs/screenshots/topics.jpg) | ![Build note](docs/screenshots/build-note.jpg) |
 
+| Field logs | A log post |
+| --- | --- |
+| ![日志](docs/screenshots/log-hub.jpg) | ![日志文章](docs/screenshots/log-post.jpg) |
+
 | Mobile | Mobile menu |
 | --- | --- |
 | ![Home mobile](docs/screenshots/home-390.jpg) | ![Mobile menu](docs/screenshots/menu-390.jpg) |
@@ -46,7 +50,7 @@ Not a portfolio template: a content-first site built from an Obsidian vault of *
 | Styling | [Tailwind CSS 4](https://tailwindcss.com) + a small semantic token system in `src/styles/global.css` |
 | Type | Source Serif 4, Inter, JetBrains Mono — self-hosted variable fonts (Fontsource) |
 | i18n | Astro native i18n routing; Chinese at `/`, English at `/en/`; typed dictionary + `src/data/copy.ts` |
-| Content | Astro Content Collections (MDX) for essays, projects, trade guides and build notes; typed data modules for notes, reading, `now`, topics and the quote calculator |
+| Content | Astro Content Collections (MDX) for essays, projects, trade guides, build notes and field logs; typed data modules for notes, reading, `now`, topics and the quote calculator |
 | Hosting | Cloudflare Pages (custom domain, www → apex 301, legacy host redirect) |
 
 ## Routes
@@ -69,6 +73,8 @@ Not a portfolio template: a content-first site built from an Obsidian vault of *
 | `/build/<slug>/` | Eight original reading notes distilled from 哥飞's 867 articles: find words, build, indexing, ranking, links, data, 30-day plan (Chinese only) |
 | `/topics/` + `/topics/<slug>/` | Six topic hubs (外贸 / 建站 SEO / AI / 网球 / 写作与知识管理 / 销售) aggregating related content (Chinese only) |
 | `/tools/` + `/tools/quote-calculator/` | Free 外贸报价计算器: FOB/CIF reference price, profit, margin, break-even; browser-only (Chinese only) |
+| `/log/` | 日志 hub: 40 first-person field logs grouped into 客户现场 / 外贸日常 / 工作方法 / 生活 / 网球 / 学习 (Chinese only) |
+| `/log/<slug>/` | A dated log: scene-first, anonymised, with series label, reading time and prev/next (Chinese only) |
 | `/en/…` | English versions of home, about, timeline, works, writing and articles |
 | `/rss.xml`, `/en/rss.xml` | One localized feed per language (10 items each) |
 
@@ -87,6 +93,7 @@ Not a portfolio template: a content-first site built from an Obsidian vault of *
 - **Build notes (8, Chinese):** an original reading notebook on building and ranking websites, with attribution to 哥飞 and a comparison table of what was actually applied here.
 - **Topic hubs (6):** 外贸 · 出海建站与 SEO · AI 与工具 · 网球 · 写作与知识管理 · 销售方法.
 - **Tool (1):** 外贸报价计算器 with formulas, FAQ and a clear disclaimer.
+- **Field logs (40, Chinese, ~90k 字):** dated first-person pieces written from the SNS content project and the diary, anonymised; each one starts inside a scene rather than with a thesis.
 
 ### 出海建站笔记 / Build notes — attribution
 
@@ -108,12 +115,13 @@ src/
 │   ├── projects/    # featured cards, rows, layer diagram
 │   ├── timeline/    # timeline entries + type colours
 │   ├── writing/     # essay rows, TOC, reading enhancements
-│   └── views/       # GuideView, BuildNoteView, GlossaryView, ConsultingView, TopicView, …
+│   └── views/       # GuideView, BuildNoteView, LogView, GlossaryView, ConsultingView, TopicView, …
 ├── content/
 │   ├── posts/{zh,en}/<slug>.mdx
 │   ├── projects/{zh,en}/<slug>.mdx
 │   ├── guides/<slug>.mdx          # 外贸 guides (zh-only)
-│   └── build/<slug>.mdx           # 出海建站笔记 (zh-only)
+│   ├── build/<slug>.mdx           # 出海建站笔记 (zh-only)
+│   └── log/<slug>.mdx             # 日志 / field logs (zh-only)
 ├── data/
 │   ├── copy.ts      # ← page-level strings, zh + en
 │   ├── profile.ts   # ← identity, bio, contact, colophon
@@ -145,7 +153,8 @@ src/
 9. **Build notes** — `src/content/build/<slug>.mdx` (`summary`, `faqs`, `keywords`, `related`, `order`); hub copy and the site audit table in `src/pages/build/index.astro`. Keep the 哥飞 attribution line on every note and never paste original article text.
 10. **Topic hubs** — `src/data/topics.ts` (slug/title/description/intro/tags; matching runs against posts, guides, build notes and projects).
 11. **Quote calculator** — `src/pages/tools/quote-calculator.astro` (formula + copy + FAQ; all maths client-side).
-12. **Domain** — `site` in `astro.config.mjs`, `SITE.url` in `src/i18n/config.ts`, `public/robots.txt`.
+12. **Field logs** — `src/content/log/<slug>.mdx` (date/series/keywords/related); keep dates real, anonymise names and places, never invent a client story.
+13. **Domain** — `site` in `astro.config.mjs`, `SITE.url` in `src/i18n/config.ts`, `public/robots.txt`.
 
 ## Commands
 
@@ -159,6 +168,12 @@ pnpm preview                 # preview the production build
 pnpm deploy                  # build + wrangler pages deploy
 node scripts/indexnow.mjs https://songqian.me   # submit sitemap to IndexNow
 ```
+
+## Navigation, links & email
+
+The site keeps one flat level of navigation — **工作 · 文章 · 笔记 · 外贸 · 关于** — and moves the long tail (`书桌 / 现在 / 建站 / 日志 / 主题 / 工具 / 时间线`) into three grouped footer columns: 内容 / 工作 / 联系. Timeline and reading are still first-class pages; they are just no longer competing for top-level space.
+
+Cloudflare's Email Address Obfuscation rewrites literal addresses and `mailto:` links at the edge, which made first paint show `[email protected]`. The site now renders `cindyring_dream [at] outlook.com` as a no-JS fallback and hydrates the real address on the client (`data-email-text` / `data-email-copy` / `data-email-link` in `BaseLayout`), so the first paint is never a placeholder and copy still works.
 
 ## Design & interaction notes
 
@@ -192,15 +207,15 @@ E-E-A-T signals: first-person experience (2,700 calls / 3 deals / 6 self-built t
 
 ## SEO & GEO
 
-- **Canonical domain** `songqian.me`, `hreflang` zh-CN / en / x-default (Chinese-only pages: zh-CN + x-default), per-page titles and descriptions, per-article 1200×630 social images, XML sitemap (78 URLs), two RSS feeds (10 items each), `rel=me` identity links.
-- **Structured data:** `Person`, `WebSite`, `Blog`, `BlogPosting` + `BreadcrumbList`, `CollectionPage` + `ItemList`, `SoftwareApplication`/`CreativeWork`, `ProfilePage` + `FAQPage`, `TechArticle` + `FAQPage` on every trade guide, `DefinedTermSet` for the glossary, `ProfessionalService` + `FAQPage` on consulting — all validated JSON-LD (153 blocks, 0 errors).
-- **GEO:** `/llms.txt` (entity facts, page map, recent notes/now/reading, all ten 外贸 guides, eight build notes, tools and FAQ) and `/llms-full.txt` (~300 KB: full essays, case studies, notes, now, reading, trade guides, build notes, glossary, tool summary and consulting) generated at build time; `robots.txt` welcomes major LLM crawlers; IndexNow submission to Bing/Yandex.
+- **Canonical domain** `songqian.me`, `hreflang` zh-CN / en / x-default (Chinese-only pages: zh-CN + x-default), per-page titles and descriptions, per-article 1200×630 social images, XML sitemap (119 URLs), two RSS feeds (10 items each), `rel=me` identity links.
+- **Structured data:** `Person`, `WebSite`, `Blog`, `BlogPosting` + `BreadcrumbList`, `CollectionPage` + `ItemList`, `SoftwareApplication`/`CreativeWork`, `ProfilePage` + `FAQPage`, `TechArticle` + `FAQPage` on every trade guide, `DefinedTermSet` for the glossary, `ProfessionalService` + `FAQPage` on consulting — all validated JSON-LD (235 blocks, 0 errors).
+- **GEO:** `/llms.txt` (entity facts, page map, recent notes/now/reading, all ten 外贸 guides, eight build notes, tools and FAQ) and `/llms-full.txt` (~630 KB: full essays, case studies, notes, now, reading, trade guides, build notes, 40 field logs, glossary, tool summary and consulting) generated at build time; `robots.txt` welcomes major LLM crawlers; IndexNow submission to Bing/Yandex.
 - **Google Search Console:** verification is wired through `SITE.googleVerification` in `src/i18n/config.ts` (HTML-tag method); paste the token from GSC, redeploy, click verify, then submit `https://songqian.me/sitemap-index.xml`.
 - **Legacy URLs:** `/projects/*` → `/works/*`; old `/zh /ja /es /fr /de` prefixes → the two-language routes. The old `pages.dev` host 301s to the domain via `functions/_middleware.ts`.
 
 ## Verification
 
-- 80 pages build clean; 0 broken internal links; 0 console errors; one `<h1>` per page.
+- 121 pages build clean; 0 broken internal links; 0 console errors; one `<h1>` per page.
 - CLS 0; no horizontal overflow at 320 / 390 / 768 / 1024 / 1440.
 - Keyboard walkthroughs on all interactive flows; reduced-motion and no-JS passes on every page type.
 

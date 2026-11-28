@@ -1,0 +1,287 @@
+---
+/**
+ * LogSection — the compact "日志" entry point on the home page.
+ *
+ * A hanging mono label + 全部 → /log/, then the three newest field logs from
+ * the `log` content collection (date desc). Dense hairline rows with a mono
+ * date, title, series tag and a one-line description. Empty collection: the
+ * list is hidden but the label and the link to /log/ stay.
+ *
+ * The log cluster is Chinese-only, so this section only renders on the zh
+ * home (HomeView gates it).
+ */
+import type { Locale } from '../../i18n/config';
+
+export interface LogItem {
+  title: string;
+  description: string;
+  tag: string;
+  dateLabel: string;
+  href: string;
+}
+
+interface Props {
+  lang: Locale;
+  logs: LogItem[];
+  class?: string;
+}
+
+const { lang, logs, class: className = '' } = Astro.props;
+
+const label = lang === 'zh' ? '日志' : 'Log';
+const allLabel = lang === 'zh' ? '全部' : 'All';
+---
+
+<section class:list={['log-notes', className]} aria-labelledby="log-title">
+  <div class="wrap">
+    <div class="log-head" data-reveal>
+      <h2 class="log-label mono" id="log-title">{label}</h2>
+      <p class="log-actions">
+        <a class="log-action focus-ring" href="/log/">
+          {allLabel} <span class="log-arrow" aria-hidden="true">→</span>
+        </a>
+      </p>
+    </div>
+
+    {
+      logs.length > 0 && (
+        <ul class="log-list">
+          {logs.map((log) => (
+            <li>
+              <a class="log-row focus-ring" href={log.href}>
+                <span class="log-date mono">{log.dateLabel}</span>
+                <span class="log-main">
+                  <span class="log-row-head">
+                    <span class="log-title">{log.title}</span>
+                    {log.tag && <span class="log-tag mono">{log.tag}</span>}
+                    <span class="log-row-arrow" aria-hidden="true">
+                      →
+                    </span>
+                  </span>
+                  <span class="log-desc">{log.description}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .log-notes {
+    margin-top: clamp(2.5rem, 4vw, 3.5rem);
+  }
+
+  .log-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding-top: 0.9375rem;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .log-label {
+    font-size: 0.625rem;
+    letter-spacing: 0.1em;
+    color: var(--subtle);
+    font-weight: 400;
+  }
+
+  .log-actions {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 1.125rem;
+  }
+
+  .log-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3125rem;
+    min-height: 2.75rem;
+    margin-block: -0.8125rem;
+    padding-block: 0.8125rem;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    touch-action: manipulation;
+    transition:
+      color var(--dur-1, 120ms) ease-out,
+      border-color var(--dur-1, 120ms) ease-out;
+  }
+
+  .log-arrow {
+    color: var(--accent);
+    display: inline-block;
+    transition: transform var(--dur-2, 200ms) var(--ease-out, ease-out);
+  }
+
+  .log-action:active {
+    transform: translateY(1px);
+  }
+
+  .log-action:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: var(--ring-offset, 3px);
+    border-radius: 4px;
+  }
+
+  .log-list {
+    margin-top: 0.875rem;
+  }
+
+  .log-row {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: baseline;
+    padding-block: 1rem 1.125rem;
+    border-top: 1px solid var(--line);
+    border-radius: 6px;
+    color: inherit;
+    text-decoration: none;
+    touch-action: manipulation;
+    transition: background-color var(--dur-1, 120ms) ease-out;
+  }
+
+  .log-row:active {
+    background: color-mix(in oklab, var(--accent) 6%, transparent);
+  }
+
+  .log-date {
+    font-size: 0.6563rem;
+    letter-spacing: 0.06em;
+    color: var(--subtle);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .log-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3125rem;
+    min-width: 0;
+  }
+
+  .log-row-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.875rem;
+    min-width: 0;
+  }
+
+  .log-title {
+    font-family: var(--font-serif);
+    font-size: 1.125rem;
+    font-weight: 500;
+    line-height: 1.45;
+    letter-spacing: 0.01em;
+    color: var(--ink-strong);
+    text-wrap: balance;
+    transition: color var(--dur-1, 120ms) ease-out;
+  }
+
+  .log-tag {
+    font-size: 0.625rem;
+    letter-spacing: 0.06em;
+    color: var(--accent-strong);
+    white-space: nowrap;
+  }
+
+  .log-row-arrow {
+    margin-inline-start: auto;
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    color: var(--subtle);
+    transition:
+      transform var(--dur-2, 200ms) var(--ease-out, ease-out),
+      color var(--dur-1, 120ms) ease-out;
+  }
+
+  .log-desc {
+    max-width: 46rem;
+    font-family: var(--font-serif);
+    font-size: 0.9375rem;
+    line-height: 1.72;
+    color: var(--muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-wrap: pretty;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .log-action:hover {
+      color: var(--accent-strong);
+      border-bottom-color: var(--accent);
+    }
+
+    .log-action:hover .log-arrow {
+      transform: translateX(3px);
+    }
+
+    .log-row:hover {
+      background: color-mix(in oklab, var(--accent) 4%, transparent);
+    }
+
+    .log-row:hover .log-title {
+      color: var(--accent-strong);
+    }
+
+    .log-row:hover .log-row-arrow {
+      color: var(--accent-strong);
+      transform: translateX(3px);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .log-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.375rem;
+    }
+
+    .log-date {
+      order: -1;
+    }
+
+    .log-title {
+      flex: 1 0 100%;
+      font-size: 1.0625rem;
+    }
+
+    .log-tag {
+      order: 2;
+    }
+
+    .log-row-arrow {
+      order: 3;
+    }
+
+    .log-desc {
+      font-size: 0.9063rem;
+      -webkit-line-clamp: 2;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .log-action,
+    .log-arrow,
+    .log-row,
+    .log-title,
+    .log-row-arrow {
+      transition: none;
+    }
+
+    .log-action:active,
+    .log-action:hover .log-arrow,
+    .log-row:hover .log-row-arrow {
+      transform: none;
+    }
+  }
+</style>

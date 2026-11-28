@@ -1,0 +1,48 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render } from 'astro:content';
+import LogView from '../../views/LogView.astro';
+import { readingTime as estimateReadingTime } from '../../i18n/utils';
+
+export const getStaticPaths = (async () => {
+  const logs = await getCollection('log', ({ data }) => !data.draft);
+  const sorted = logs.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  return sorted.map((entry, index) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      prev: sorted[index + 1] ? { id: sorted[index + 1].id, title: sorted[index + 1].data.title } : null,
+      next: sorted[index - 1] ? { id: sorted[index - 1].id, title: sorted[index - 1].data.title } : null,
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+const { entry, prev, next } = Astro.props as {
+  entry: Awaited<ReturnType<typeof getCollection<'log'>>>[number];
+  prev: { id: string; title: string } | null;
+  next: { id: string; title: string } | null;
+};
+const { Content, headings } = await render(entry);
+
+const all = await getCollection('log', ({ data }) => !data.draft);
+const related = entry.data.related
+  .map((id) => all.find((item) => item.id === id))
+  .filter((item): item is NonNullable<typeof item> => Boolean(item))
+  .map((item) => ({
+    id: item.id,
+    title: item.data.title,
+    description: item.data.description,
+    date: item.data.date.toISOString().slice(0, 10),
+  }));
+---
+
+<LogView
+  slug={entry.id}
+  data={entry.data}
+  Content={Content}
+  headings={headings}
+  related={related}
+  minutes={estimateReadingTime(entry.body ?? '', 420)}
+  prev={prev}
+  next={next}
+/>

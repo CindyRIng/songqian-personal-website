@@ -1,0 +1,177 @@
+---
+/**
+ * LogView — `/log/<slug>`, a dated first-person piece.
+ * zh-only; grounded in real days (no translated marketing copy).
+ */
+import type { MarkdownHeading } from 'astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Toc from '../components/writing/Toc.astro';
+import { SITE } from '../i18n/config';
+
+interface LogData {
+  title: string;
+  description: string;
+  date: Date;
+  series: string;
+  keywords: string[];
+  summary: string[];
+  related: string[];
+}
+
+interface RelatedLog {
+  id: string;
+  title: string;
+  description: string;
+  date: string;
+}
+
+interface Props {
+  slug: string;
+  data: LogData;
+  Content: any;
+  headings: MarkdownHeading[];
+  related: RelatedLog[];
+  minutes: number;
+  prev?: { id: string; title: string } | null;
+  next?: { id: string; title: string } | null;
+}
+
+const { slug, data, Content, headings, related, minutes, prev, next } = Astro.props;
+const siteUrl = Astro.site ?? new URL(SITE.url);
+const canonical = new URL(`/log/${slug}/`, siteUrl).href;
+const iso = data.date.toISOString().slice(0, 10);
+const zhDate = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long', timeZone: 'UTC' }).format(data.date);
+
+const breadcrumbItems = [
+  { name: '首页', href: '/' },
+  { name: '日志', href: '/log/' },
+  { name: data.title, href: `/log/${slug}/` },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'BlogPosting',
+      '@id': `${canonical}#article`,
+      headline: data.title,
+      description: data.description,
+      url: canonical,
+      mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+      datePublished: iso,
+      dateModified: iso,
+      inLanguage: 'zh-CN',
+      articleSection: data.series,
+      keywords: data.keywords.join(', '),
+      author: { '@id': `${siteUrl.href}#person` },
+      publisher: { '@id': `${siteUrl.href}#person` },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: breadcrumbItems.map((item, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: item.name,
+        item: new URL(item.href, siteUrl).href,
+      })),
+    },
+  ],
+};
+---
+
+<BaseLayout
+  lang="zh"
+  title={data.title}
+  description={data.description}
+  path={`/log/${slug}`}
+  translated={false}
+  wide
+  type="article"
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </Fragment>
+
+  <div class="wrap">
+    <nav aria-label="面包屑" class="mono flex flex-wrap items-center gap-2 text-[0.6875rem] uppercase tracking-[0.12em] text-subtle">
+      {breadcrumbItems.map((item, index) => (
+        <>
+          {index > 0 && <span aria-hidden="true">/</span>}
+          {index === breadcrumbItems.length - 1 ? (
+            <span aria-current="page" class="text-muted">{item.name}</span>
+          ) : (
+            <a href={item.href} class="focus-ring rounded-sm transition-colors hover:text-ink">{item.name}</a>
+          )}
+        </>
+      ))}
+    </nav>
+
+    <article class="mt-8">
+      <header class="measure mx-auto">
+        <p class="mono flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.6875rem] uppercase tracking-[0.12em] text-subtle">
+          <a href={`/log/#series-${encodeURIComponent(data.series)}`} class="focus-ring rounded-sm transition-colors hover:text-ink">{data.series}</a>
+          <span aria-hidden="true">·</span>
+          <time datetime={iso}>{zhDate}</time>
+          <span aria-hidden="true">·</span>
+          <span>约 {minutes} 分钟</span>
+        </p>
+        <h1 class="mt-5 text-pretty font-serif text-[clamp(2rem,4.2vw,3rem)] font-[540] leading-[1.1] tracking-[-0.03em] text-ink-strong">
+          {data.title}
+        </h1>
+        <p class="mt-4 max-w-[38rem] text-pretty text-[1.0625rem] leading-[1.8] text-muted">
+          {data.description}
+        </p>
+      </header>
+
+      <div class="mt-10 lg:relative">
+        <div class="prose measure mx-auto">
+          <Content />
+        </div>
+        <Toc headings={headings} lang="zh" />
+      </div>
+
+      {(prev || next) && (
+        <nav class="measure mx-auto mt-14 grid gap-4 border-t border-line pt-6 sm:grid-cols-2" aria-label="日志翻页">
+          {prev ? (
+            <a href={`/log/${prev.id}/`} class="group block">
+              <span class="mono text-[0.625rem] uppercase tracking-[0.12em] text-subtle">上一篇</span>
+              <span class="mt-1 block font-serif text-[1rem] text-ink transition-colors group-hover:text-accent">{prev.title}</span>
+            </a>
+          ) : <span />}
+          {next ? (
+            <a href={`/log/${next.id}/`} class="group block sm:text-right">
+              <span class="mono text-[0.625rem] uppercase tracking-[0.12em] text-subtle">下一篇</span>
+              <span class="mt-1 block font-serif text-[1rem] text-ink transition-colors group-hover:text-accent">{next.title}</span>
+            </a>
+          ) : <span />}
+        </nav>
+      )}
+
+      {related.length > 0 && (
+        <section class="measure mx-auto mt-12 border-t border-line pt-6" aria-labelledby="log-related">
+          <h2 id="log-related" class="label">相关</h2>
+          <ul class="mt-3 divide-y divide-line">
+            {related.map((item) => (
+              <li>
+                <a href={`/log/${item.id}/`} class="group flex flex-col gap-0.5 py-3 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ring)]">
+                  <span class="font-serif text-[1rem] text-ink transition-colors group-hover:text-accent">{item.title}</span>
+                  <span class="text-[0.8125rem] text-muted">{item.date} · {item.description}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <footer class="measure mx-auto mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
+        <p class="text-[0.875rem] leading-[1.7] text-muted">
+          写于石家庄。基于当天的真实工作与记录，已做匿名处理。
+        </p>
+        <div class="flex gap-3">
+          <a href="/log/" class="btn btn--quiet">全部日志</a>
+          <a href="/about/" class="btn btn--quiet">关于我</a>
+        </div>
+      </footer>
+    </article>
+  </div>
+</BaseLayout>

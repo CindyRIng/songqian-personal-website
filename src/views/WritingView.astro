@@ -92,6 +92,12 @@ const pageTitle =
       <h1 class="display mt-6">{title}</h1>
 
       <p class="lede mt-5 max-w-[36rem]">{lede}</p>
+
+      {lang === 'zh' && (
+        <p class="mt-5 text-[0.875rem] leading-[1.7] text-muted">
+          工作现场与日常的长记录：<a href="/log/" class="link">日志</a>
+        </p>
+      )}
     </header>
 
     {

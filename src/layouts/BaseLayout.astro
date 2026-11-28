@@ -449,6 +449,25 @@ const jsonLd = {
         if (anchor) prefetchLink(anchor);
       }, { passive: true });
 
+      /* Email hydration -----------------------------------------------------
+       * Cloudflare's Email Obfuscation rewrites literal addresses and mailto
+       * links at the edge (first paint shows `[email protected]`). Assemble the
+       * address on the client instead; the HTML fallback stays readable. */
+      function initEmails() {
+        const address = 'cindyring_dream' + '@' + 'outlook.com';
+        document.querySelectorAll<HTMLElement>('[data-email-text]').forEach((el) => {
+          el.textContent = address;
+        });
+        document.querySelectorAll<HTMLAnchorElement>('[data-email-link]').forEach((anchor) => {
+          const subject = anchor.dataset.emailSubject;
+          anchor.href = 'mailto:' + address + (subject ? '?subject=' + encodeURIComponent(subject) : '');
+        });
+        document.querySelectorAll<HTMLButtonElement>('[data-email-copy]').forEach((button) => {
+          button.dataset.copy = address;
+          button.setAttribute('aria-label', 'Email: ' + address);
+        });
+      }
+
       /* Boot / re-boot ------------------------------------------------------ */
       let lastBootedBody: HTMLElement | null = null;
       let lastBootedPath = location.pathname;
@@ -470,6 +489,7 @@ const jsonLd = {
 
         initReveal();
         initProgress();
+        initEmails();
         syncThemeToggles();
 
         const root = document.documentElement;

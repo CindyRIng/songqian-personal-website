@@ -65,6 +65,7 @@ export const GET: APIRoute = async () => {
   lines.push(`- [建站笔记 / Build notes](${url('/build/')}): 读哥飞 867 篇出海建站文章后的原创笔记：选词、建站、收录、排名、外链、数据 (Chinese)`);
   lines.push(`- [工具 / Tools](${url('/tools/')}): 外贸报价计算器等小工具 (Chinese)`);
   lines.push(`- [主题 / Topics](${url('/topics/')}): 按主题聚合外贸、建站 SEO、AI、网球、写作与销售的内容 (Chinese)`);
+  lines.push(`- [日志 / Log](${url('/log/')}): 工作现场、客户电话、工具、网球和日常的第一人称长记录 (Chinese)`);
   lines.push(`- [English home](${url('/en/')})`);
   lines.push('');
   lines.push('## Foreign trade (Chinese)');
@@ -90,6 +91,13 @@ export const GET: APIRoute = async () => {
   const buildNotes = (await getCollection('build', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
   for (const note of buildNotes) {
     lines.push(`- [${note.data.title}](${url(`/build/${note.id}/`)}): ${note.data.description}`);
+  }
+  lines.push('');
+  lines.push('## 日志 / Field logs (Chinese)');
+  lines.push('');
+  const logs = (await getCollection('log', ({ data }) => !data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  for (const log of logs) {
+    lines.push(`- [${log.data.title}](${url(`/log/${log.id}/`)}): ${log.data.description} (${log.data.date.toISOString().slice(0, 10)}, ${log.data.series})`);
   }
   lines.push('');
   lines.push('## Tools (Chinese)');

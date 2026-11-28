@@ -93,13 +93,14 @@ export const topics: Topic[] = [
   },
 ];
 
-export type TopicKind = 'post' | 'guide' | 'build' | 'project';
+export type TopicKind = 'post' | 'guide' | 'build' | 'project' | 'log';
 
 export const KIND_LABELS: Record<TopicKind, string> = {
   post: '写作',
   guide: '外贸指南',
   build: '建站笔记',
   project: '项目',
+  log: '日志',
 };
 
 /** A content item after collection loading, before topic filtering. */
@@ -254,7 +255,7 @@ export function countTopicItems(sources: TopicSource[], topic: Topic): number {
 }
 
 export function kindCounts(items: TopicItem[]): Record<TopicKind, number> {
-  const counts: Record<TopicKind, number> = { post: 0, guide: 0, build: 0, project: 0 };
+  const counts: Record<TopicKind, number> = { post: 0, guide: 0, build: 0, project: 0, log: 0 };
   for (const item of items) counts[item.kind] += 1;
   return counts;
 }
@@ -299,6 +300,17 @@ export async function getTopicSources(): Promise<TopicSource[]> {
     buildNotes = [];
   }
 
+  interface LogLike {
+    id: string;
+    data: { title: string; description: string; date: Date; series: string; keywords: string[] };
+  }
+  let logs: LogLike[] = [];
+  try {
+    logs = await getCollection('log', ({ data }) => !data.draft);
+  } catch {
+    logs = [];
+  }
+
   const sources: TopicSource[] = [];
 
   for (const entry of posts) {
@@ -339,6 +351,20 @@ export async function getTopicSources(): Promise<TopicSource[]> {
       dateISO: isoDay(entry.data.updated),
       dateLabel: isoDay(entry.data.updated).replaceAll('-', '.'),
       signals: [...entry.data.keywords, ...slug.split('-'), slug],
+    });
+  }
+
+  for (const entry of logs) {
+    const slug = String(entry.id);
+    const date = isoDay(entry.data.date);
+    sources.push({
+      kind: 'log',
+      title: entry.data.title,
+      description: entry.data.description,
+      href: `/log/${slug}/`,
+      dateISO: date,
+      dateLabel: date.replaceAll('-', '.'),
+      signals: [...entry.data.keywords, entry.data.series, ...slug.split('-'), slug],
     });
   }
 

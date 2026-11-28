@@ -19,9 +19,8 @@ import NowStrip from '../components/home/NowStrip.astro';
 import WorksSection from '../components/home/WorksSection.astro';
 import WritingSection from '../components/home/WritingSection.astro';
 import type { WritingItem } from '../components/home/WritingSection.astro';
-import BuildSection from '../components/home/BuildSection.astro';
-import type { BuildNoteItem } from '../components/home/BuildSection.astro';
-import ReadingStrip from '../components/home/ReadingStrip.astro';
+import LogSection from '../components/home/LogSection.astro';
+import type { LogItem } from '../components/home/LogSection.astro';
 import TimelineStrip from '../components/home/TimelineStrip.astro';
 import HomeMotion from '../components/home/HomeMotion.astro';
 import StatBar from '../components/ui/StatBar.astro';
@@ -30,7 +29,6 @@ import { getFeaturedProjects, getLocalizedProjects, type ProjectEntry } from '..
 import { getAllPosts } from '../lib/posts';
 import { getTimeline, homeMilestones } from '../data/timeline';
 import { latestNotes } from '../data/notes';
-import { currentlyReading } from '../data/reading';
 import { now } from '../data/now';
 import { localizePath } from '../i18n/utils';
 import type { Locale } from '../i18n/config';
@@ -75,7 +73,6 @@ const latestPosts: WritingItem[] = posts.slice(0, 4).map((post) => ({
 /* Notes / reading — Chinese-only source data (live modules)                   */
 /* -------------------------------------------------------------------------- */
 const recentNotes = latestNotes(4);
-const deskBooks = currentlyReading.slice(0, 3);
 
 /* -------------------------------------------------------------------------- */
 /* Trade cluster — zh-only guides collection (may be empty while content lands) */
@@ -100,22 +97,23 @@ try {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Build notes — zh-only collection (may be empty while content lands)         */
+/* Log — zh-only field-log collection, newest three by date                   */
 /* -------------------------------------------------------------------------- */
-let buildNotes: BuildNoteItem[] = [];
+let logItems: LogItem[] = [];
 try {
-  const buildEntries = await getCollection('build', (entry) => entry.data.draft !== true);
-  buildNotes = buildEntries
-    .sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99))
+  const logEntries = await getCollection('log', (entry) => entry.data.draft !== true);
+  logItems = logEntries
+    .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
     .slice(0, 3)
     .map((entry) => ({
       title: entry.data.title,
       description: entry.data.description,
-      keyword: entry.data.keywords?.[0] ?? '',
-      href: `/build/${entry.id}/`,
+      tag: entry.data.series,
+      dateLabel: entry.data.date.toISOString().slice(0, 10).replaceAll('-', '.'),
+      href: `/log/${entry.id}/`,
     }));
 } catch {
-  buildNotes = [];
+  logItems = [];
 }
 
 /* -------------------------------------------------------------------------- */
@@ -151,12 +149,10 @@ const statLabel = lang === 'zh' ? '数字' : 'Numbers';
 /* The notes and reading data are written in Chinese only, so they stay on the
  * Chinese home page; /en/ shows the bilingual sections (works, writing, now). */
 const showNotes = lang === 'zh' && recentNotes.length > 0;
-const showReading = lang === 'zh' && deskBooks.length > 0;
 /* The trade cluster is Chinese-only (guides/hub/consulting are zh pages). */
 const showTrade = lang === 'zh';
-/* Build notes are Chinese-only too (distilled from a Chinese-language KB). */
-const showBuild = lang === 'zh';
-const buildVisible = buildNotes.length > 0;
+/* Field logs are Chinese-only (zh-only /log page). */
+const showLog = lang === 'zh';
 ---
 
 <div data-home class="home-page">
@@ -194,9 +190,7 @@ const buildVisible = buildNotes.length > 0;
 
   <WritingSection lang={lang} posts={latestPosts} class="home-block" />
 
-  {showBuild && <BuildSection lang={lang} notes={buildVisible ? buildNotes : []} />}
-
-  {showReading && <ReadingStrip lang={lang} books={deskBooks} />}
+  {showLog && <LogSection lang={lang} logs={logItems} />}
 
   <TimelineStrip lang={lang} entries={milestones} class="home-block" />
 

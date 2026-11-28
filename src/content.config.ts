@@ -114,4 +114,22 @@ const build = defineCollection({
   }),
 });
 
-export const collections = { posts, projects, guides, build };
+/**
+ * Log — 现场/日志：zh-only long-form first-person pieces grounded in real days
+ * (sales floor, customer calls, tools, tennis, study). Not translations.
+ */
+const log = defineCollection({
+  loader: glob({ pattern: '**/*.mdx', base: './src/content/log' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    date: z.coerce.date(),
+    series: z.enum(['客户现场', '工作方法', '外贸日常', '生活', '网球', '学习']),
+    keywords: z.array(z.string()).default([]),
+    summary: z.array(z.string()).default([]),
+    related: z.array(z.string()).default([]),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { posts, projects, guides, build, log };

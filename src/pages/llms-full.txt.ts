@@ -153,6 +153,21 @@ export const GET: APIRoute = async () => {
     }
   }
 
+  const logs = (await getCollection('log', ({ data }) => !data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  out.push('# 日志 / Field logs (Chinese, first person)', '');
+  out.push('工作现场与日常的第一人称长记录；人物、客户和地点已做匿名处理。', '');
+  for (const log of logs) {
+    out.push(`## ${log.data.title}`);
+    out.push('');
+    out.push(`URL: ${url(`/log/${log.id}/`)}`);
+    out.push(`Date: ${log.data.date.toISOString().slice(0, 10)} · Series: ${log.data.series}`);
+    out.push('');
+    out.push(log.data.description);
+    out.push('');
+    out.push(toPlain(log.body ?? ''));
+    out.push('');
+  }
+
   out.push('# 外贸报价计算器 / Quote calculator', '');
   out.push(`URL: ${url('/tools/quote-calculator/')}`);
   out.push('');

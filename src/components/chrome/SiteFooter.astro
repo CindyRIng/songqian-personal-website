@@ -54,17 +54,20 @@ const wechatLabel = c(copy.contact.wechatLabel, lang);
 const wechatHint = c(copy.contact.wechatHint, lang);
 const copiedLabel = t('writing.codeCopied');
 const closeLabel = t('a11y.close');
-/* /build/ 与 /topics/ are Chinese-only clusters; the footer links are shown in
- * both locales. */
-const buildLabel = lang === 'zh' ? '建站' : 'Build log';
-const topicsLabel = lang === 'zh' ? '主题' : 'Topics';
+/* Small chrome labels (no i18n keys exist for these; both locales covered). */
+const L = (zh: string, en: string) => (lang === 'zh' ? zh : en);
+const buildLabel = L('建站', 'Build log');
+const topicsLabel = L('主题', 'Topics');
+const logLabel = L('日志', 'Log');
+const footerNavLabel = L('站点导航', 'Site navigation');
 
 type Row =
   | { kind: 'copy'; label: string; value: string }
+  | { kind: 'email'; label: string; value: string }
   | { kind: 'link'; label: string; value: string; href: string; external?: boolean };
 
 const contactRows: Row[] = [
-  { kind: 'copy', label: c(copy.contact.emailLabel, lang), value: email },
+  { kind: 'email', label: c(copy.contact.emailLabel, lang), value: 'cindyring_dream [at] outlook.com' },
   ...(phone
     ? [{ kind: 'copy' as const, label: c(copy.contact.phoneLabel, lang), value: phone }]
     : []),
@@ -103,7 +106,18 @@ const contactRows: Row[] = [
               <div class="contact-row">
                 <dt>{row.label}</dt>
                 <dd>
-                  {row.kind === 'copy' ? (
+                  {row.kind === 'email' ? (
+                    <button
+                      type="button"
+                      class="contact-control contact-copy focus-ring"
+                      data-email-copy
+                    >
+                      <span class="contact-value" data-email-text>{row.value}</span>
+                      <span class="copy-glyph" aria-hidden="true">
+                        ⧉
+                      </span>
+                    </button>
+                  ) : row.kind === 'copy' ? (
                     <button
                       type="button"
                       class="contact-control contact-copy focus-ring"
@@ -168,49 +182,122 @@ const contactRows: Row[] = [
     </div>
 
     <div class="footer-bar">
-      <p class="footer-copy">
-        {t('footer.copyright', { year })}
-        <span class="footer-sep" aria-hidden="true">·</span>
-        <span class="footer-muted">{t('footer.builtWith')}</span>
-      </p>
+      <div class="footer-meta">
+        <p class="footer-copy">
+          {t('footer.copyright', { year })}
+          <span class="footer-sep" aria-hidden="true">·</span>
+          <span class="footer-muted">{t('footer.builtWith')}</span>
+        </p>
 
-      <div class="footer-email">
-        <span class="footer-email-label">{shortCta}</span>
-        <button
-          type="button"
-          class="footer-email-copy focus-ring"
-          data-copy={email}
-          aria-label={`${c(copy.contact.emailLabel, lang)}: ${email}`}
-        >
-          <span class="draw-underline">{email}</span>
-        </button>
+        <div class="footer-email">
+          <span class="footer-email-label">{shortCta}</span>
+          <button
+            type="button"
+            class="footer-email-copy focus-ring"
+            data-email-copy
+          >
+            <span class="draw-underline" data-email-text>cindyring_dream [at] outlook.com</span>
+          </button>
+        </div>
       </div>
 
-      <nav class="footer-links" aria-label={contactLabel.title}>
-        <a class="footer-link focus-ring" href="/foreign-trade/">{t('nav.trade')}</a>
-        <a class="footer-link focus-ring" href="/build/">{buildLabel}</a>
-        <a class="footer-link focus-ring" href="/topics/">{topicsLabel}</a>
-        <a class="footer-link focus-ring" href="/notes/">{t('nav.notes')}</a>
-        <a class="footer-link focus-ring" href="/reading/">{t('nav.reading')}</a>
-        <a class="footer-link focus-ring" href="/now/">{t('nav.now')}</a>
-        <span class="footer-links-sep" aria-hidden="true"></span>
-        {
-          github && (
-            <a
-              class="footer-link focus-ring"
-              href={github.href}
-              target="_blank"
-              rel="noreferrer noopener"
-            >
-              GitHub
-            </a>
-          )
-        }
-        <a class="footer-link focus-ring" href={rssHref}>{t('footer.rss')}</a>
+      <nav class="footer-groups" aria-label={footerNavLabel}>
+        <div class="footer-group">
+          <p class="footer-group-title">{L('内容', 'Content')}</p>
+          <ul class="footer-group-list">
+            <li>
+              <a class="footer-link focus-ring" href={localizePath('/writing', lang)}>
+                {L('文章', 'Writing')}
+              </a>
+            </li>
+            <li>
+              <a class="footer-link focus-ring" href="/notes/">{t('nav.notes')}</a>
+            </li>
+            <li>
+              <a class="footer-link focus-ring" href="/reading/">{t('nav.reading')}</a>
+            </li>
+            <li>
+              <a class="footer-link focus-ring" href="/build/">{buildLabel}</a>
+            </li>
+            <li>
+              <a class="footer-link focus-ring" href="/log/">{logLabel}</a>
+            </li>
+            <li>
+              <a class="footer-link focus-ring" href="/topics/">{topicsLabel}</a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="footer-group">
+          <p class="footer-group-title">{L('工作', 'Work')}</p>
+          <ul class="footer-group-list">
+            <li>
+              <a class="footer-link focus-ring" href={localizePath('/works', lang)}>
+                {L('作品', 'Works')}
+              </a>
+            </li>
+            <li>
+              <a class="footer-link focus-ring" href="/foreign-trade/">
+                {L('外贸指南', 'Trade guides')}
+              </a>
+            </li>
+            <li>
+              <a class="footer-link focus-ring" href="/consulting/">
+                {L('咨询', 'Consulting')}
+              </a>
+            </li>
+            <li>
+              <a class="footer-link focus-ring" href="/tools/">{L('工具', 'Tools')}</a>
+            </li>
+            <li>
+              <a class="footer-link focus-ring" href={localizePath('/timeline', lang)}>
+                {L('时间线', 'Timeline')}
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="footer-group">
+          <p class="footer-group-title">{L('联系', 'Contact')}</p>
+          <ul class="footer-group-list">
+            <li>
+              <a class="footer-link focus-ring" href="/now/">{t('nav.now')}</a>
+            </li>
+            <li>
+              <button
+                type="button"
+                class="footer-link footer-email-item focus-ring"
+                data-email-copy
+              >
+                <span data-email-text>cindyring_dream [at] outlook.com</span>
+              </button>
+            </li>
+            {
+              github && (
+                <li>
+                  <a
+                    class="footer-link focus-ring"
+                    href={github.href}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                  >
+                    GitHub
+                  </a>
+                </li>
+              )
+            }
+            <li>
+              <a class="footer-link focus-ring" href={rssHref}>{t('footer.rss')}</a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      <div class="footer-utility">
         <button type="button" class="footer-link footer-top focus-ring" data-back-to-top>
           {t('footer.top')} <span aria-hidden="true">↑</span>
         </button>
-      </nav>
+      </div>
     </div>
   </div>
 
@@ -576,18 +663,24 @@ const contactRows: Row[] = [
   /* --- narrow bar -------------------------------------------------------- */
   .footer-bar {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem 1.5rem;
+    flex-direction: column;
+    gap: 1.5rem;
     margin-top: clamp(2.5rem, 5vw, 4rem);
-    padding-block: 1.125rem max(1.75rem, env(safe-area-inset-bottom, 0px));
+    padding-block: 1.25rem max(1.75rem, env(safe-area-inset-bottom, 0px));
     border-top: 1px solid var(--line);
     font-family: var(--font-mono);
     font-size: 0.5938rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--subtle);
+  }
+
+  .footer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
   }
 
   .footer-copy {
@@ -636,18 +729,48 @@ const contactRows: Row[] = [
     padding-bottom: 2px;
   }
 
-  .footer-links-sep {
-    width: 1px;
-    height: 0.875rem;
-    background: var(--line);
-    align-self: center;
+  .footer-groups {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem 2.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
   }
 
-  .footer-links {
+  .footer-group-title {
+    font-family: var(--font-mono);
+    font-size: 0.5625rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--subtle);
+  }
+
+  .footer-group-list {
     display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.25rem;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-top: 0.25rem;
+  }
+
+  .footer-group-list .footer-link {
+    padding-inline: 0;
+    text-transform: none;
+    letter-spacing: 0.02em;
+    font-size: 0.6875rem;
+  }
+
+  .footer-email-item {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .footer-utility {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
   }
 
   .footer-link {
@@ -793,8 +916,8 @@ const contactRows: Row[] = [
       border-color: var(--accent-line);
     }
 
-    .footer-links a:hover,
-    .footer-links button:hover {
+    .footer-groups a:hover,
+    .footer-groups button:hover {
       color: var(--accent-strong);
     }
 
@@ -819,9 +942,26 @@ const contactRows: Row[] = [
     }
 
     .footer-bar {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0.875rem;
+      gap: 1.25rem;
+    }
+
+    .footer-groups {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem 1.5rem;
+    }
+
+    .footer-group:last-child {
+      grid-column: 1 / -1;
+    }
+
+    .footer-group:last-child .footer-group-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 1.5rem;
+    }
+
+    .footer-utility {
+      justify-content: flex-start;
     }
 
     .wechat-button img {

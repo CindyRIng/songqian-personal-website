@@ -33,7 +33,7 @@ const summaryParts = (Object.entries(counts) as [TopicKind, number][])
   .map(([kind, count]) => `${kindLabel(kind)} ${count}`);
 
 function kindLabel(kind: TopicKind): string {
-  return { post: '写作', guide: '外贸指南', build: '建站笔记', project: '项目' }[kind];
+  return { post: '写作', guide: '外贸指南', build: '建站笔记', project: '项目', log: '日志' }[kind];
 }
 
 const jsonLd = {

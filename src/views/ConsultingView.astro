@@ -23,7 +23,7 @@ const { lang } = Astro.props;
 const updated = '2026-11-21';
 const updatedLabel = updated.replaceAll('-', '.');
 const email = profile.contact.email;
-const mailto = `mailto:${email}?subject=${encodeURIComponent('外贸咨询')}`;
+/* Cloudflare obfuscates literal mailto addresses; assemble on the client. */
 
 const title = '外贸咨询：获客诊断、客户管理系统与团队培训';
 const description =
@@ -348,10 +348,12 @@ const jsonLd = {
         </p>
         <p class="mt-5">
           <a
-            href={mailto}
+            href="#"
+            data-email-link
+            data-email-subject="外贸咨询"
             class="focus-ring inline-flex min-h-11 items-center gap-2 border-b border-[var(--ink)] pb-1 font-serif text-[1.125rem] text-ink-strong hover:text-accent-strong"
           >
-            {email}
+            <span data-email-text>cindyring_dream [at] outlook.com</span>
             <span aria-hidden="true">→</span>
           </a>
         </p>

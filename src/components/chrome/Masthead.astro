@@ -31,12 +31,14 @@ const currentPath = path ?? stripLocale(Astro.url.pathname).path;
 const alternates = getAlternates(currentPath);
 const altFor = (code: Locale) => alternates.find((alt) => alt.lang === code)?.href ?? localizePath('/', code);
 
+/* V7 information architecture: five top-level destinations, no Timeline
+ * (the page lives on via the footer). */
+const navLabel = (zh: string, en: string) => (lang === 'zh' ? zh : en);
 const items = [
-  { href: '/foreign-trade/', label: t('nav.trade') },
-  { href: '/works', label: t('nav.works') },
-  { href: '/writing', label: t('nav.writing') },
+  { href: '/works', label: navLabel('工作', 'Works') },
+  { href: '/writing', label: navLabel('文章', 'Writing') },
   { href: '/notes/', label: t('nav.notes') },
-  { href: '/timeline', label: t('nav.timeline') },
+  { href: '/foreign-trade/', label: t('nav.trade') },
   { href: '/about', label: t('nav.about') },
 ] as const;
 
@@ -50,6 +52,7 @@ const ZH_ONLY = [
   '/build',
   '/topics',
   '/tools',
+  '/log',
   '/notes',
   '/reading',
   '/now',
@@ -150,7 +153,7 @@ const location = lt(profile.location, lang);
           <span class="theme-icon theme-icon--moon"><Icon name="moon" size={15} /></span>
         </button>
 
-        <a class="status-pill" href={`mailto:${profile.contact.email}`}>
+        <a class="status-pill" href="#" data-email-link>
           <span class="status-dot" aria-hidden="true"></span>
           <span class="status-text">{availability}</span>
         </a>

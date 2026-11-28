@@ -1,0 +1,141 @@
+---
+/**
+ * /log/ — dated first-person logs (zh-only). Grounded in real days and
+ * anonymised; long enough to have a scene, shorter than an essay.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { SITE } from '../../i18n/config';
+
+const siteUrl = Astro.site ?? new URL(SITE.url);
+const canonical = new URL('/log/', siteUrl).href;
+
+const logs = (await getCollection('log', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+const updated = logs[0]?.data.date.toISOString().slice(0, 10) ?? '2026-11-28';
+const seriesOrder = ['客户现场', '外贸日常', '工作方法', '生活', '网球', '学习'] as const;
+const groups = seriesOrder
+  .map((series) => ({ series, items: logs.filter((log) => log.data.series === series) }))
+  .filter((group) => group.items.length > 0);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      '@id': `${canonical}#page`,
+      name: '日志',
+      description: '工作现场、客户电话、工具、网球和日常的长记录。',
+      url: canonical,
+      inLanguage: 'zh-CN',
+      dateModified: updated,
+      isPartOf: { '@type': 'WebSite', url: siteUrl.href },
+    },
+    {
+      '@type': 'ItemList',
+      name: '日志',
+      itemListElement: logs.map((log, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: log.data.title,
+        description: log.data.description,
+        url: new URL(`/log/${log.id}/`, siteUrl).href,
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: '首页', item: siteUrl.href },
+        { '@type': 'ListItem', position: 2, name: '日志', item: canonical },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout
+  lang="zh"
+  title="日志"
+  description="工作现场、客户电话、工具、网球和日常的长记录：有场景、有具体时间，也有没想明白的地方。"
+  path="/log"
+  translated={false}
+  wide
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </Fragment>
+
+  <div class="wrap">
+    <nav aria-label="面包屑" class="mono flex flex-wrap items-center gap-2 text-[0.6875rem] uppercase tracking-[0.12em] text-subtle">
+      <a href="/" class="focus-ring rounded-sm transition-colors hover:text-ink">首页</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page" class="text-muted">日志</span>
+    </nav>
+
+    <header class="mt-8 max-w-[50rem]">
+      <p class="label">现场 / LOG</p>
+      <h1 class="mt-5 text-pretty font-serif text-[clamp(2.5rem,5.2vw,4rem)] font-[540] leading-[1.05] tracking-[-0.035em] text-ink-strong">
+        日志
+      </h1>
+      <p class="mt-6 max-w-[42rem] text-pretty text-[1.0625rem] leading-[1.8] text-muted">
+        工作现场和日常的长记录：一通客户电话、一次报价、一场球、一个没想明白的晚上。比文章短一点，比笔记完整一点。
+      </p>
+      <p class="mono mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.6875rem] uppercase tracking-[0.12em] text-subtle">
+        <span>宋谦</span>
+        <span aria-hidden="true">·</span>
+        <time datetime={updated}>更新于 {updated}</time>
+        <span aria-hidden="true">·</span>
+        <span>{logs.length} 篇</span>
+      </p>
+    </header>
+
+    <!-- series anchors -->
+    <nav class="mt-8 flex flex-wrap gap-x-5 gap-y-2 border-y border-line py-3" aria-label="日志分类">
+      {groups.map((group) => (
+        <a href={`#series-${encodeURIComponent(group.series)}`} class="group inline-flex min-h-9 items-center gap-1.5 text-[0.8125rem] text-muted transition-colors hover:text-ink">
+          {group.series}
+          <span class="mono text-[0.5625rem] text-subtle">{group.items.length}</span>
+        </a>
+      ))}
+    </nav>
+
+    <div class="mt-12 space-y-16">
+      {
+        groups.map((group) => (
+          <section id={`series-${encodeURIComponent(group.series)}`} aria-labelledby={`h-${encodeURIComponent(group.series)}`}>
+            <h2 id={`h-${encodeURIComponent(group.series)}`} class="label border-b border-line pb-3">{group.series}</h2>
+            <ol class="divide-y divide-line">
+              {group.items.map((log) => (
+                <li>
+                  <a href={`/log/${log.id}/`} class="group grid gap-x-8 gap-y-1 py-5 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ring)] sm:grid-cols-[7rem_minmax(0,1fr)_auto] sm:items-baseline">
+                    <time datetime={log.data.date.toISOString().slice(0, 10)} class="mono text-[0.6875rem] uppercase tracking-[0.08em] text-subtle">
+                      {log.data.date.toISOString().slice(0, 10).replaceAll('-', '.')}
+                    </time>
+                    <span>
+                      <span class="font-serif text-[1.125rem] font-[540] leading-snug tracking-[-0.015em] text-ink-strong transition-colors group-hover:text-accent">{log.data.title}</span>
+                      <span class="mt-1 block max-w-[42rem] text-[0.875rem] leading-[1.65] text-muted">{log.data.description}</span>
+                    </span>
+                    <span aria-hidden="true" class="mono hidden text-[0.75rem] text-subtle transition-transform duration-200 group-hover:translate-x-1 sm:block">→</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))
+      }
+    </div>
+
+    <section class="mt-16 max-w-[50rem] border-t border-line pt-8">
+      <div class="flex flex-wrap items-end justify-between gap-6">
+        <p class="max-w-[34rem] text-[0.9375rem] leading-[1.7] text-muted">
+          日志里不写客户真名，也不把一次经历说成普遍规律。写得不好、没结论的部分就留着。
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <a href="/writing/" class="btn">长文章</a>
+          <a href="/notes/" class="btn btn--quiet">短笔记</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
