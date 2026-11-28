@@ -1,0 +1,160 @@
+---
+/**
+ * JournalView — English translation of a field log (`/en/journal/<slug>/`).
+ * Same scene-first pieces as the Chinese `/log/`, written in English rather
+ * than translated word for word.
+ */
+import type { MarkdownHeading } from 'astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Toc from '../components/writing/Toc.astro';
+import { SITE } from '../i18n/config';
+import { readingTime as estimateReadingTime } from '../i18n/utils';
+
+interface JournalData {
+  title: string;
+  description: string;
+  date: Date;
+  series: string;
+  keywords: string[];
+}
+
+interface Props {
+  slug: string;
+  data: JournalData;
+  Content: any;
+  headings: MarkdownHeading[];
+  minutes: number;
+  prev?: { id: string; title: string } | null;
+  next?: { id: string; title: string } | null;
+}
+
+const { slug, data, Content, headings, minutes, prev, next } = Astro.props;
+const siteUrl = Astro.site ?? new URL(SITE.url);
+const canonical = new URL(`/en/journal/${slug}/`, siteUrl).href;
+const iso = data.date.toISOString().slice(0, 10);
+const enDate = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(data.date);
+
+const breadcrumbItems = [
+  { name: 'Home', href: '/en/' },
+  { name: 'Journal', href: '/en/journal/' },
+  { name: data.title, href: `/en/journal/${slug}/` },
+];
+
+const seriesLabel: Record<string, string> = {
+  客户现场: 'On the customer side',
+  外贸日常: 'Trade days',
+  工作方法: 'Working methods',
+  生活: 'Life',
+  网球: 'Tennis',
+  学习: 'Learning',
+};
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'BlogPosting',
+      '@id': `${canonical}#article`,
+      headline: data.title,
+      description: data.description,
+      url: canonical,
+      mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+      datePublished: iso,
+      dateModified: iso,
+      inLanguage: 'en',
+      articleSection: seriesLabel[data.series] ?? data.series,
+      keywords: data.keywords.join(', '),
+      author: { '@id': `${siteUrl.href}#person` },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: breadcrumbItems.map((item, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: item.name,
+        item: new URL(item.href, siteUrl).href,
+      })),
+    },
+  ],
+};
+---
+
+<BaseLayout
+  lang="en"
+  title={data.title}
+  description={data.description}
+  path={`/en/journal/${slug}`}
+  wide
+  type="article"
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </Fragment>
+
+  <div class="wrap">
+    <nav aria-label="Breadcrumb" class="mono flex flex-wrap items-center gap-2 text-[0.6875rem] uppercase tracking-[0.12em] text-subtle">
+      {breadcrumbItems.map((item, index) => (
+        <>
+          {index > 0 && <span aria-hidden="true">/</span>}
+          {index === breadcrumbItems.length - 1 ? (
+            <span aria-current="page" class="text-muted">{item.name}</span>
+          ) : (
+            <a href={item.href} class="focus-ring rounded-sm transition-colors hover:text-ink">{item.name}</a>
+          )}
+        </>
+      ))}
+    </nav>
+
+    <article class="mt-8">
+      <header class="measure mx-auto">
+        <p class="mono flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.6875rem] uppercase tracking-[0.12em] text-subtle">
+          <a href="/en/journal/" class="focus-ring rounded-sm transition-colors hover:text-ink">{seriesLabel[data.series] ?? data.series}</a>
+          <span aria-hidden="true">·</span>
+          <time datetime={iso}>{enDate}</time>
+          <span aria-hidden="true">·</span>
+          <span>{minutes} min read</span>
+        </p>
+        <h1 class="mt-5 text-pretty font-serif text-[clamp(2rem,4.2vw,3rem)] font-[540] leading-[1.1] tracking-[-0.03em] text-ink-strong">
+          {data.title}
+        </h1>
+        <p class="mt-4 max-w-[38rem] text-pretty text-[1.0625rem] leading-[1.8] text-muted">
+          {data.description}
+        </p>
+      </header>
+
+      <div class="mt-10 lg:relative">
+        <div class="prose measure mx-auto">
+          <Content />
+        </div>
+        <Toc headings={headings} lang="en" />
+      </div>
+
+      {(prev || next) && (
+        <nav class="measure mx-auto mt-14 grid gap-4 border-t border-line pt-6 sm:grid-cols-2" aria-label="Journal navigation">
+          {prev ? (
+            <a href={`/en/journal/${prev.id}/`} class="group block">
+              <span class="mono text-[0.625rem] uppercase tracking-[0.12em] text-subtle">Previous</span>
+              <span class="mt-1 block font-serif text-[1rem] text-ink transition-colors group-hover:text-accent">{prev.title}</span>
+            </a>
+          ) : <span />}
+          {next ? (
+            <a href={`/en/journal/${next.id}/`} class="group block sm:text-right">
+              <span class="mono text-[0.625rem] uppercase tracking-[0.12em] text-subtle">Next</span>
+              <span class="mt-1 block font-serif text-[1rem] text-ink transition-colors group-hover:text-accent">{next.title}</span>
+            </a>
+          ) : <span />}
+        </nav>
+      )}
+
+      <footer class="measure mx-auto mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
+        <p class="text-[0.875rem] leading-[1.7] text-muted">
+          Written in Shijiazhuang. Names, customers and places are anonymised.
+        </p>
+        <div class="flex gap-3">
+          <a href="/en/journal/" class="btn btn--quiet">All journal entries</a>
+          <a href="/log/" class="btn btn--quiet">中文原稿</a>
+        </div>
+      </footer>
+    </article>
+  </div>
+</BaseLayout>

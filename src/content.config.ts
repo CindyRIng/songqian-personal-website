@@ -132,4 +132,21 @@ const log = defineCollection({
   }),
 });
 
-export const collections = { posts, projects, guides, build, log };
+/**
+ * Journal — English translations of selected field logs (`/en/journal/`).
+ * One English collection so the daily pieces are readable without Chinese;
+ * the Chinese originals stay in `log`.
+ */
+const journal = defineCollection({
+  loader: glob({ pattern: '**/*.mdx', base: './src/content/journal' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    date: z.coerce.date(),
+    series: z.enum(['客户现场', '外贸日常', '工作方法', '生活', '网球', '学习']),
+    keywords: z.array(z.string()).default([]),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { posts, projects, guides, build, log, journal };

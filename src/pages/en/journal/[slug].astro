@@ -1,0 +1,37 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render } from 'astro:content';
+import JournalView from '../../../views/JournalView.astro';
+import { readingTime as estimateReadingTime } from '../../../i18n/utils';
+
+export const getStaticPaths = (async () => {
+  const entries = (await getCollection('journal', ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+  );
+  return entries.map((entry, index) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      prev: entries[index + 1] ? { id: entries[index + 1].id, title: entries[index + 1].data.title } : null,
+      next: entries[index - 1] ? { id: entries[index - 1].id, title: entries[index - 1].data.title } : null,
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+const { entry, prev, next } = Astro.props as {
+  entry: Awaited<ReturnType<typeof getCollection<'journal'>>>[number];
+  prev: { id: string; title: string } | null;
+  next: { id: string; title: string } | null;
+};
+const { Content, headings } = await render(entry);
+---
+
+<JournalView
+  slug={entry.id}
+  data={entry.data}
+  Content={Content}
+  headings={headings}
+  minutes={estimateReadingTime(entry.body ?? '', 420)}
+  prev={prev}
+  next={next}
+/>

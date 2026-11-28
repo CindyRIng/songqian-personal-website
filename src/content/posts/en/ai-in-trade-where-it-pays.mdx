@@ -1,0 +1,89 @@
+---
+title: 'AI in foreign trade: where it actually saves time'
+description: 'I built my own sales tools and demoed AI to customers. AI compresses the first draft; it does not make the judgement or carry the consequences.'
+date: 2026-11-28
+tags: ['AI', 'foreign trade', 'working methods']
+category: work
+featured: false
+---
+
+One number first: the sales system I built for myself now runs 43 capabilities, passes 53 tests, and exposes four entry points — a CLI, an API, an MCP server, and a skill. All of it is mine. None of it can make a call for me.
+
+There is a lot of talk about AI in foreign trade. I am not going to write about the trend. I am going to write about the parts I actually use, where it genuinely saves time, and where it only looks impressive in a demo.
+
+## Thesis: AI compresses the first draft, not the judgement
+
+If I had to keep one sentence, it would be this: **AI reliably shortens the distance from nothing to a first draft. It is unreliable at making decisions.**
+
+First drafts include: the first version of a cold email, a product translation, meeting minutes, a data-cleaning rule set, a quotation sanity check. These share three properties: the input is defined, the format is imitable, and a mistake does not immediately cost money or trust. A human can edit them.
+
+Judgement includes: whether this customer is worth chasing, whether this price can move, who carries the risk in this order, whether a sentence will damage a relationship. There is no standard answer. Someone has to be accountable.
+
+Mix the two and you get two familiar failures. Either the AI's email goes out unedited and reads like a template, or you ask AI to "judge the customer" and receive a paragraph of well-formed nothing.
+
+## A table of the actual split
+
+This is the division of labour I use now. Left: what I hand to AI. Middle: what I still do. Right: how it typically fails.
+
+| Task | Give to AI | Keep for the human | Common failure |
+|---|---|---|---|
+| Cold email | First draft from the prospect's context, tone shifts, tighter copy | Decide fit, remove template smell, decide whether to send | Sending the draft as-is; the buyer can tell |
+| Translation | First pass on specs and manuals | Check terminology; rewrite for the local buyer's ear | Terms are right, tone is cold |
+| Meeting notes | Transcribe, split by speaker, extract todos | Judge what was a promise, who owns it, and by when | A soft "we'll look at it" becomes "customer agreed" |
+| Data cleaning | Deduplicate, standardise formats, apply rules | Set the rules; decide whether two records are the same company | Bad merge: two customers become one |
+| Quote check | Units, currencies, formulas, empty fields | Incoterms, payment terms, where responsibility sits | Numbers are fine, terms are wrong |
+| Negotiation and relationship | Almost nothing | Everything | An AI-written "empathetic reply" that sounds like nobody |
+
+The right-hand column is the point. None of that work can be measured with an efficiency metric.
+
+## Failures I have actually had
+
+**Cold email.** I asked a model to write an opening email from a prospect's website. The English was smooth and read like a trade-fair brochure. I changed the workflow: I write three sentences myself — why this company, what we do, what I want to confirm — then let the model tighten and correct it. The reply rate is not statistically meaningful, but what goes out sounds like a person wrote it.
+
+**Translation.** Spec translation is fast; terminology and tone need editing. Some Chinese phrasing that feels natural becomes abrupt in English. Now I let AI translate, then read the whole thing once and rewrite "introducing the product" into "answering the questions a buyer will ask".
+
+**Meeting notes.** This saves the most time and creates the most risk. After one meeting, the summary turned "we'll take a look at it" into "customer agreed to proceed". That is dangerous, because afterwards everyone in the room believes a decision was made. Now the notes record who said what, and I confirm the action items myself.
+
+**Data cleaning.** I once merged a customer table where one company appeared under six different names. Rules could merge them; deciding whether they were the same company still needed a person. Rules can be automated. Semantics cannot.
+
+**Quote checks.** My tool checks units, currencies and required fields, and it has caught real mistakes. But Incoterms, payment terms and risk allocation are not things it can judge. It can tell you a field is empty. It cannot tell you the term in it is wrong.
+
+## My agent project: it runs, but only for me
+
+I started building this system last November. The goal was blunt: turn the daily routine of logging in, searching, copying and pasting into a handful of commands. Where it stands:
+
+- **Working:** the job-board client, the company-data client, customer queries, parts of the automation flow.
+- **Unfinished:** the third client is still half-done, the web-search agent is not connected, and the data layer is halfway from CSV to SQLite.
+- **Only mine:** endpoints, accounts and field names are all tuned to my habits. Anyone else would have to reconfigure the whole thing.
+
+It does save time, but not much: maybe half an hour to an hour a day. Building it has already cost far more hours than that. Every person who builds their own tools runs into the same arithmetic.
+
+## Three failures I still remember
+
+The first was a demo that broke. In front of a customer, the automation flow stuck on the import step for two minutes because the dates were formatted inconsistently. The customer said nothing, but the interest in the room dropped visibly. Since then I always run a demo once with deliberately messy data.
+
+The second was invented specs. I asked a model to fill in a parameter table from a product name. It produced a complete, tidy table, and two of the parameters were wrong. I nearly sent it. Now any generated specification, term or number must show where it came from, and anything without a source gets checked by hand.
+
+The third was a unit. A Chinese spec said kilograms; the translation said jin, a Chinese unit. The customer asked about it, and that was how we found it. Units, currencies and dimensions are where machine translation fails most, because it translates language, not business facts.
+
+All three share a pattern: the output looked complete enough that checking felt unnecessary. The errors sat exactly where the checking was supposed to happen.
+
+## Where the boundary is
+
+My rule is simple: **if a mistake would require a human to explain it to a customer and carry the consequence, AI cannot own it.**
+
+A bad cold email can be followed by an apology. A wrong payment term can cost money. A missed delivery promise can lose an account. Different risk, different permission.
+
+So my workflow is: AI drafts, checks and tidies; I judge, decide and do the final read. It is not an exciting setup. It is the only one I trust.
+
+## If you want to start
+
+Do not start by building an agent. Start with the task that annoys you most:
+
+1. Log your week. Find the one repeated action with the highest frequency.
+2. Count the minutes it costs per day. Decide whether a tool is worth building.
+3. Build the smallest version that works once. Do not aim for general.
+4. Add a human review step. Nothing goes to a customer without a person reading it.
+5. Two weeks later, check whether the saved time exceeds the maintenance time. If not, stop.
+
+Does AI help in foreign trade? Yes — less than the marketing claims, more than "it's useless". It is a competent intern, not a partner. I wrote the longer method in the Chinese [AI in foreign trade guide](/foreign-trade/ai/) and the [outreach guide](/foreign-trade/outreach/).

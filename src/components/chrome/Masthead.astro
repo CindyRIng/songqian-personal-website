@@ -34,13 +34,20 @@ const altFor = (code: Locale) => alternates.find((alt) => alt.lang === code)?.hr
 /* V7 information architecture: five top-level destinations, no Timeline
  * (the page lives on via the footer). */
 const navLabel = (zh: string, en: string) => (lang === 'zh' ? zh : en);
-const items = [
+const zhItems = [
   { href: '/works', label: navLabel('工作', 'Works') },
   { href: '/writing', label: navLabel('文章', 'Writing') },
   { href: '/notes/', label: t('nav.notes') },
   { href: '/foreign-trade/', label: t('nav.trade') },
   { href: '/about', label: t('nav.about') },
 ] as const;
+const enItems = [
+  { href: '/works', label: 'Work' },
+  { href: '/writing', label: 'Writing' },
+  { href: '/journal', label: 'Journal' },
+  { href: '/about', label: 'About' },
+] as const;
+const items = (lang === 'zh' ? zhItems : enItems) as ReadonlyArray<{ href: string; label: string }>;
 
 /* Chinese-only prefixes (translated={false}): the masthead must never
  * localize links to them, and their own pages hide the English switch

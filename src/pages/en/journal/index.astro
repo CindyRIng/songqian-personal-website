@@ -1,0 +1,139 @@
+---
+/**
+ * /en/journal/ — English journal index. Selected daily pieces, translated and
+ * rewritten for English readers; the Chinese originals live under /log/.
+ */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { SITE } from '../../../i18n/config';
+
+const siteUrl = Astro.site ?? new URL(SITE.url);
+const canonical = new URL('/en/journal/', siteUrl).href;
+const entries = (await getCollection('journal', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+const updated = entries[0]?.data.date.toISOString().slice(0, 10) ?? '2026-11-28';
+
+const seriesLabel: Record<string, string> = {
+  客户现场: 'On the customer side',
+  外贸日常: 'Trade days',
+  工作方法: 'Working methods',
+  生活: 'Life',
+  网球: 'Tennis',
+  学习: 'Learning',
+};
+const groups = Object.entries(
+  entries.reduce<Record<string, typeof entries>>((acc, entry) => {
+    (acc[entry.data.series] ??= []).push(entry);
+    return acc;
+  }, {})
+);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      '@id': `${canonical}#page`,
+      name: 'Journal',
+      description: 'Short first-person notes from sales days, customer calls, tennis and ordinary life in Shijiazhuang.',
+      url: canonical,
+      inLanguage: 'en',
+      dateModified: updated,
+      isPartOf: { '@type': 'WebSite', url: siteUrl.href },
+    },
+    {
+      '@type': 'ItemList',
+      name: 'Journal',
+      itemListElement: entries.map((entry, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: entry.data.title,
+        description: entry.data.description,
+        url: new URL(`/en/journal/${entry.id}/`, siteUrl).href,
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: siteUrl.href },
+        { '@type': 'ListItem', position: 2, name: 'Journal', item: canonical },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout
+  lang="en"
+  title="Journal"
+  description="Short first-person notes from sales days, customer calls, tennis and ordinary life in Shijiazhuang."
+  path="/en/journal"
+  wide
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </Fragment>
+
+  <div class="wrap">
+    <nav aria-label="Breadcrumb" class="mono flex flex-wrap items-center gap-2 text-[0.6875rem] uppercase tracking-[0.12em] text-subtle">
+      <a href="/en/" class="focus-ring rounded-sm transition-colors hover:text-ink">Home</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page" class="text-muted">Journal</span>
+    </nav>
+
+    <header class="mt-8 max-w-[50rem]">
+      <p class="label">FIELD NOTES / 日志</p>
+      <h1 class="mt-5 text-pretty font-serif text-[clamp(2.5rem,5.2vw,4rem)] font-[540] leading-[1.05] tracking-[-0.035em] text-ink-strong">
+        Journal
+      </h1>
+      <p class="mt-6 max-w-[42rem] text-pretty text-[1.0625rem] leading-[1.8] text-muted">
+        Short first-person notes: a phone call that lasted twenty seconds, a quote with the wrong attachment, a Sunday match, the last hour in the office. Names and places are anonymised.
+      </p>
+      <p class="mono mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.6875rem] uppercase tracking-[0.12em] text-subtle">
+        <span>Song Qian</span>
+        <span aria-hidden="true">·</span>
+        <span>Updated {updated}</span>
+        <span aria-hidden="true">·</span>
+        <span>{entries.length} entries</span>
+      </p>
+    </header>
+
+    <div class="mt-12 space-y-14">
+      {
+        groups.map(([series, items]) => (
+          <section aria-labelledby={`series-${series}`}>
+            <h2 id={`series-${series}`} class="label border-b border-line pb-3">{seriesLabel[series] ?? series}</h2>
+            <ol class="divide-y divide-line">
+              {items.map((entry) => (
+                <li>
+                  <a href={`/en/journal/${entry.id}/`} class="group grid gap-x-8 gap-y-1 py-5 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ring)] sm:grid-cols-[7rem_minmax(0,1fr)] sm:items-baseline">
+                    <time datetime={entry.data.date.toISOString().slice(0, 10)} class="mono text-[0.6875rem] uppercase tracking-[0.08em] text-subtle">
+                      {entry.data.date.toISOString().slice(0, 10).replaceAll('-', '.')}
+                    </time>
+                    <span>
+                      <span class="font-serif text-[1.125rem] font-[540] leading-snug tracking-[-0.015em] text-ink-strong transition-colors group-hover:text-accent">{entry.data.title}</span>
+                      <span class="mt-1 block max-w-[42rem] text-[0.875rem] leading-[1.65] text-muted">{entry.data.description}</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))
+      }
+    </div>
+
+    <section class="mt-16 max-w-[50rem] border-t border-line pt-8">
+      <div class="flex flex-wrap items-end justify-between gap-6">
+        <p class="max-w-[34rem] text-[0.9375rem] leading-[1.7] text-muted">
+          These are selected pieces, not the full diary. The Chinese originals are longer and kept under 日志.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <a href="/en/writing/" class="btn">Essays</a>
+          <a href="/log/" class="btn btn--quiet">中文日志</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

@@ -33,7 +33,7 @@ export default defineConfig({
   integrations: [
     mdx(),
     sitemap({
-      filter: (page) => !/\/404\/?$/.test(page),
+      filter: (page) => !/\/404\/?$/.test(page) && !page.includes('songqian.me/journal/'),
       i18n: {
         defaultLocale: 'zh',
         locales: {

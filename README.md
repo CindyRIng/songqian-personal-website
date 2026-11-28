@@ -2,7 +2,7 @@
 
 The personal site of **宋谦 (Song Qian)** — account manager at [Fumamx](https://www.fumamx.com) in Shijiazhuang, 2026 graduate in IoT engineering, and someone who writes tools, keeps a diary, reads software architecture and calculus, and plays tennis.
 
-Not a portfolio template: a content-first site built from an Obsidian vault of **392 days of journaling, 561 notes and 43 project logs**. Chinese is the primary language; the twelve essays are also available in English under `/en/`. It also hosts a practical Chinese **外贸 (foreign-trade) knowledge cluster** — lead generation, customer-management systems, cold outreach, Canton Fair follow-up and AI — plus an independent consulting page, a **build-notes section** distilled from 哥飞's 867-article methodology, six topic hubs, a small free quote calculator, and a **field-log section of 40 first-person pieces** grounded in real days (sales calls, customers, commute, tennis).
+Not a portfolio template: a content-first site built from an Obsidian vault of **392 days of journaling, 561 notes and 43 project logs**. Chinese is the primary language; the eighteen essays are also available in English under `/en/`. It also hosts a practical Chinese **外贸 (foreign-trade) knowledge cluster** — lead generation, customer-management systems, cold outreach, Canton Fair follow-up and AI — plus an independent consulting page, a **build-notes section** distilled from 哥飞's 867-article methodology, six topic hubs, a small free quote calculator, and a **field-log section of 40 first-person pieces** grounded in real days (sales calls, customers, commute, tennis).
 
 **Live:** https://songqian.me · **Repo:** https://github.com/CindyRIng/songqian-personal-website
 
@@ -58,7 +58,7 @@ Not a portfolio template: a content-first site built from an Obsidian vault of *
 | Route | What it is |
 | --- | --- |
 | `/` | Content-first home: short intro, real record counts, four recent notes, a dated `Now` strip, selected tools, four recent essays, three books on the desk, a five-node timeline |
-| `/writing` + `/writing/<slug>` | Twelve essays zh/en as a numbered table of contents; article pages with TOC scroll-spy, code copy, image lightbox, heading anchors and reading progress |
+| `/writing` + `/writing/<slug>` | Eighteen essays zh/en as a numbered table of contents; article pages with TOC scroll-spy, code copy, image lightbox, heading anchors and reading progress |
 | `/notes` | 28 short, mostly unedited entries from the diary and notes, grouped by month (Chinese only) |
 | `/reading` | 17 books: reading, finished, abandoned — with hours, page progress and one honest line each (Chinese only) |
 | `/now` | A dated snapshot of what I'm building, reading, training, writing, worrying about (Chinese + English summary) |
@@ -75,6 +75,7 @@ Not a portfolio template: a content-first site built from an Obsidian vault of *
 | `/tools/` + `/tools/quote-calculator/` | Free 外贸报价计算器: FOB/CIF reference price, profit, margin, break-even; browser-only (Chinese only) |
 | `/log/` | 日志 hub: 40 first-person field logs grouped into 客户现场 / 外贸日常 / 工作方法 / 生活 / 网球 / 学习 (Chinese only) |
 | `/log/<slug>/` | A dated log: scene-first, anonymised, with series label, reading time and prev/next (Chinese only) |
+| `/en/journal/` + `/en/journal/<slug>/` | English journal: selected field logs rewritten in English, with series groups and prev/next |
 | `/en/…` | English versions of home, about, timeline, works, writing and articles |
 | `/rss.xml`, `/en/rss.xml` | One localized feed per language (10 items each) |
 
@@ -207,15 +208,15 @@ E-E-A-T signals: first-person experience (2,700 calls / 3 deals / 6 self-built t
 
 ## SEO & GEO
 
-- **Canonical domain** `songqian.me`, `hreflang` zh-CN / en / x-default (Chinese-only pages: zh-CN + x-default), per-page titles and descriptions, per-article 1200×630 social images, XML sitemap (123 URLs), two RSS feeds (10 items each), `rel=me` identity links.
-- **Structured data:** `Person`, `WebSite`, `Blog`, `BlogPosting` + `BreadcrumbList`, `CollectionPage` + `ItemList`, `SoftwareApplication`/`CreativeWork`, `ProfilePage` + `FAQPage`, `TechArticle` + `FAQPage` on every trade guide, `DefinedTermSet` for the glossary, `ProfessionalService` + `FAQPage` on consulting — all validated JSON-LD (243 blocks, 0 errors).
+- **Canonical domain** `songqian.me`, `hreflang` zh-CN / en / x-default (Chinese-only pages: zh-CN + x-default), per-page titles and descriptions, per-article 1200×630 social images, XML sitemap (142 URLs), two RSS feeds (10 items each), `rel=me` identity links.
+- **Structured data:** `Person`, `WebSite`, `Blog`, `BlogPosting` + `BreadcrumbList`, `CollectionPage` + `ItemList`, `SoftwareApplication`/`CreativeWork`, `ProfilePage` + `FAQPage`, `TechArticle` + `FAQPage` on every trade guide, `DefinedTermSet` for the glossary, `ProfessionalService` + `FAQPage` on consulting — all validated JSON-LD (281 blocks, 0 errors).
 - **GEO:** `/llms.txt` (entity facts, page map, recent notes/now/reading, all ten 外贸 guides, eight build notes, tools and FAQ) and `/llms-full.txt` (~630 KB: full essays, case studies, notes, now, reading, trade guides, build notes, 40 field logs, glossary, tool summary and consulting) generated at build time; `robots.txt` welcomes major LLM crawlers; IndexNow submission to Bing/Yandex.
 - **Google Search Console:** verification is wired through `SITE.googleVerification` in `src/i18n/config.ts` (HTML-tag method); paste the token from GSC, redeploy, click verify, then submit `https://songqian.me/sitemap-index.xml`.
 - **Legacy URLs:** `/projects/*` → `/works/*`; old `/zh /ja /es /fr /de` prefixes → the two-language routes. The old `pages.dev` host 301s to the domain via `functions/_middleware.ts`.
 
 ## Verification
 
-- 125 pages build clean; 0 broken internal links; 0 console errors; one `<h1>` per page.
+- 185 pages build clean; 0 broken internal links; 0 console errors; one `<h1>` per page.
 - CLS 0; no horizontal overflow at 320 / 390 / 768 / 1024 / 1440.
 - Keyboard walkthroughs on all interactive flows; reduced-motion and no-JS passes on every page type.
 

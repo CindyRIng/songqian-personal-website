@@ -210,21 +210,29 @@ const contactRows: Row[] = [
                 {L('文章', 'Writing')}
               </a>
             </li>
-            <li>
-              <a class="footer-link focus-ring" href="/notes/">{t('nav.notes')}</a>
-            </li>
-            <li>
-              <a class="footer-link focus-ring" href="/reading/">{t('nav.reading')}</a>
-            </li>
-            <li>
-              <a class="footer-link focus-ring" href="/build/">{buildLabel}</a>
-            </li>
-            <li>
-              <a class="footer-link focus-ring" href="/log/">{logLabel}</a>
-            </li>
-            <li>
-              <a class="footer-link focus-ring" href="/topics/">{topicsLabel}</a>
-            </li>
+            {lang === 'zh' ? (
+              <>
+                <li>
+                  <a class="footer-link focus-ring" href="/notes/">{t('nav.notes')}</a>
+                </li>
+                <li>
+                  <a class="footer-link focus-ring" href="/reading/">{t('nav.reading')}</a>
+                </li>
+                <li>
+                  <a class="footer-link focus-ring" href="/build/">{buildLabel}</a>
+                </li>
+                <li>
+                  <a class="footer-link focus-ring" href="/log/">{logLabel}</a>
+                </li>
+                <li>
+                  <a class="footer-link focus-ring" href="/topics/">{topicsLabel}</a>
+                </li>
+              </>
+            ) : (
+              <li>
+                <a class="footer-link focus-ring" href="/en/journal/">Journal</a>
+              </li>
+            )}
           </ul>
         </div>
 

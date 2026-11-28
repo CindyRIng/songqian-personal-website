@@ -1,0 +1,130 @@
+---
+title: 'The third week is when your CRM dies'
+description: 'A CRM does not fail because salespeople are lazy. It fails because entry is not attached to an action they already take, and because nobody acts on the data afterward. Four breakpoints, five fields, three handoffs.'
+date: 2026-11-28
+tags: ['CRM', 'customer management', 'trade', 'process']
+category: work
+featured: false
+---
+
+On November 12, I left a client meeting at eight in the evening. The building lights were still on and the wind had turned cold. I stood outside for a minute and replayed the sentence the owner had said in the meeting room.
+
+“Our spreadsheet works fine. Why do we need a CRM?”
+
+I had answered, “Because a system is more standardized and keeps customers in one place.” The room went quiet for a few seconds. I still remember that quiet.
+
+I have seen the same pattern several times since. The system goes live. Week one, people are curious and fill things in. Week two, someone stops. Week three, only the conscientious few are still entering data. After that, customer details drift back into personal WeChat, and follow-up records drift back into memory.
+
+Most teams explain this as laziness. I don’t buy it.
+
+## My argument: the process never connected
+
+A CRM rollout usually fails because the process was never connected, not because the team lacks willpower.
+
+“Connected” means two things. First, data entry has to ride on an action the salesperson already takes. Second, it has to give them something back immediately. Miss either, and the system becomes one more thing to maintain.
+
+Four specific failures show up again and again in client companies.
+
+**Too many fields.** The customer record takes a long time to fill, and the salesperson cannot see what the fields are for.
+
+**No immediate payoff.** After a call, they fill three lines. The system does not get them the next meeting or make a client reply. Today, filled and unfilled look the same.
+
+**The boss never looks.** The owner asks “how are the customers going?” once a month and never opens the system. People learn quickly that entry has no audience.
+
+**Customer data lives in personal WeChat.** The chat is on the salesperson’s phone. The system has a name and a phone number. When the salesperson leaves, the phone changes hands and the customers go with it.
+
+Those four failures sit in different layers: data, action, feedback, management.
+
+| Layer | What breaks | Smallest fix |
+|---|---|---|
+| Data | Too many fields; inconsistent formats; dirty history | Keep five fields; clean history before migrating |
+| Action | Entering data is a separate task | Attach entry to an existing action, like after a call |
+| Feedback | No reminders, no payoff | Give the system something to return, not just store |
+| Management | Nobody looks at the data | Put four process numbers on the weekly meeting |
+
+## Cut the fields first
+
+If you are rolling out a CRM right now, cut fields before you add anything.
+
+Start with five: legal company name, source channel, current stage, last contact date, next action.
+
+| Field | Why it stays | How to fill it |
+|---|---|---|
+| Legal company name | Deduplication key | Full name, not a nickname |
+| Source channel | Tells you which channel deserves budget | Trade show, platform, call, referral |
+| Current stage | Drives the next action | New lead, contacted, has need, quoted, won, dormant |
+| Last contact date | Finds customers left in the drawer | Update after every contact |
+| Next action | Makes follow-up concrete | Verb plus date, e.g. “send sample quote by Wednesday” |
+
+Fewer fields means people might actually fill them. Fewer fields also means the owner can read the screen.
+
+Other fields are not forbidden. They belong to phase two, after the five basics are being entered consistently.
+
+## Three handoff moments decide whether the system matters
+
+Fields are static. Handoffs are dynamic. A customer passing through the pipeline gives you three moments that must survive inside the system.
+
+| Moment | Timing | What must be left behind |
+|---|---|---|
+| After first contact | Within 48 hours | What they said, what they care about, what happens next |
+| After a quote | Day 3 and day 7 | Which quote version, what feedback, where it stalled |
+| After closing | Before shipping | Order details, follow-up owner, documents and payment milestones |
+
+The first moment prevents “we talked and then I forgot.” The second prevents the quote from disappearing into a mailbox. The third prevents the account from living inside one salesperson’s phone.
+
+The second moment is where most deals I have seen go quiet. The quote is sent, the salesperson waits, the buyer compares, and neither side moves. By day seven, the salesperson is chasing new leads and the quote has become a historical record.
+
+## Four numbers for the weekly meeting
+
+Do not ask “did everyone fill in the system?” Ask four process questions instead.
+
+1. How many customers have not been contacted in two weeks?
+2. How many meaningful conversations happened this week?
+3. How many quotes have not moved to a next step?
+4. How many closed orders are waiting for a handoff the receiver has not received yet?
+
+Each number maps to an action. Too many dormant customers, assign reactivation. Too few conversations, check list quality. Too many stalled quotes, inspect the quote step. Too many pending handoffs, fix the handoff before chasing more sales.
+
+Notice what is not on the list: usage rate. You can force a usage rate with performance reviews, and still have nobody following customers.
+
+## Migrating the history without migrating the mess
+
+This is where many rollouts stall. The old customers live in spreadsheets, the new system is empty, and everyone keeps using the spreadsheets.
+
+Do it in five steps, not one.
+
+1. Export everything into one file. Do not delete anything yet.
+2. Deduplicate by full company name. This is the slowest step; the same customer may exist under three salespeople.
+3. Add a “last contact” column. Flag anyone untouched for six months or more.
+4. Migrate only the five fields. Everything else goes into a notes column for now.
+5. Run it for two weeks. Keep the fields people actually use; cut the rest.
+
+I learned this the hard way with a tool I built for myself. The first version’s data format was improvised: field names did not match, dates came in two formats, and the migration took two evenings of staring at a screen. Since then, my rule is simple: define field names and the primary key in version one.
+
+## My own follow-up sheet died too
+
+I should admit something.
+
+I built myself a sales tool. The first version had a follow-up sheet with plenty of fields and reminders.
+
+Within two weeks, I stopped filling it in.
+
+The reasons were identical to the client’s. Entry takes time. It does not immediately produce a customer. A reminder appears while I am on a call, and I swipe it away. By the weekend, I no longer remember what was said on Monday.
+
+Two changes fixed it. First, I cut the fields from a dozen to five. Second, I attached entry to dialing: no entry after a call, no next call.
+
+The second rule is mildly coercive, but it works. Entry stopped being an extra task and became part of the workflow.
+
+## The real question before you buy
+
+If your company is debating whether to buy a CRM, answer three questions first.
+
+1. Who holds customer data today? If a salesperson leaves tomorrow, can the handover be completed?
+2. After a quote goes out, does anyone know where the customer stalled?
+3. Which number does the boss look at every week to decide what the sales team does next?
+
+If you cannot answer those, no system will help. If you can, you know what to look for.
+
+A tool only freezes a process in place. If the process never connected, the tool just makes the gaps easier to see.
+
+For the fuller method, I wrote [a customer management guide](/foreign-trade/customer-management/) and a [follow-up framework](/foreign-trade/customer-follow-up/). Both are in Chinese, and both treat the spreadsheet as the starting point rather than the enemy.
