@@ -54,6 +54,10 @@ const wechatLabel = c(copy.contact.wechatLabel, lang);
 const wechatHint = c(copy.contact.wechatHint, lang);
 const copiedLabel = t('writing.codeCopied');
 const closeLabel = t('a11y.close');
+/* /build/ 与 /topics/ are Chinese-only clusters; the footer links are shown in
+ * both locales. */
+const buildLabel = lang === 'zh' ? '建站' : 'Build log';
+const topicsLabel = lang === 'zh' ? '主题' : 'Topics';
 
 type Row =
   | { kind: 'copy'; label: string; value: string }
@@ -184,6 +188,8 @@ const contactRows: Row[] = [
 
       <nav class="footer-links" aria-label={contactLabel.title}>
         <a class="footer-link focus-ring" href="/foreign-trade/">{t('nav.trade')}</a>
+        <a class="footer-link focus-ring" href="/build/">{buildLabel}</a>
+        <a class="footer-link focus-ring" href="/topics/">{topicsLabel}</a>
         <a class="footer-link focus-ring" href="/notes/">{t('nav.notes')}</a>
         <a class="footer-link focus-ring" href="/reading/">{t('nav.reading')}</a>
         <a class="footer-link focus-ring" href="/now/">{t('nav.now')}</a>

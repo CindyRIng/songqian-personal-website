@@ -1,0 +1,330 @@
+---
+/**
+ * /tools/quote-calculator/ — 外贸报价计算器（FOB / CIF 参考、成本与利润）。
+ *
+ * Pure client-side maths: nothing is uploaded. SEO: WebApplication + FAQPage +
+ * BreadcrumbList JSON-LD, zh-only hreflang. Reads like a tool page with real
+ * explanations underneath (not a bare form), per the build-notes methodology.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../i18n/config';
+
+const siteUrl = Astro.site ?? new URL(SITE.url);
+const canonical = new URL('/tools/quote-calculator/', siteUrl).href;
+const updated = '2026-11-28';
+
+const faqs = [
+  {
+    q: 'FOB 和 CIF 有什么区别？',
+    a: 'FOB 是装运港船上交货，海运费和保险由买方承担；CIF 是卖方负责运到目的港并投保。报价时先算清自己承担到哪一段，再决定报 FOB 还是 CIF。',
+  },
+  {
+    q: '这个计算器含税和出口退税吗？',
+    a: '不含。这里只按人民币采购成本和费用折算，增值税、出口退税、佣金、账期资金成本都要另外算，不能直接当成最终报价。',
+  },
+  {
+    q: '保险费是怎么估的？',
+    a: '这里用「报价金额 × 保险费率」做简化估算。实际投保通常按 CIF 货值的 110% 计算，具体费率和险别以保险公司报价为准。',
+  },
+  {
+    q: '输入的数据会被上传吗？',
+    a: '不会。所有计算都在浏览器里完成，没有网络请求，也不会保存你的成本、汇率和报价。',
+  },
+  {
+    q: '为什么建议报价和实际报价会不一样？',
+    a: '建议价只覆盖商品成本、国内费用、运费和目标利润，没算退税、佣金、包装、付款方式、账期和汇率波动。它适合做底价参考，不是给客户的最终报价。',
+  },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebApplication',
+      '@id': `${canonical}#app`,
+      name: '外贸报价计算器',
+      description:
+        '输入人民币成本、数量、汇率、国内费用、海运费、保险费率和目标利润率，计算 FOB / CIF 参考报价、单票利润与保本价。',
+      url: canonical,
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Any',
+      browserRequirements: 'Requires JavaScript',
+      inLanguage: 'zh-CN',
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      author: { '@id': `${siteUrl.href}#person` },
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((faq) => ({
+        '@type': 'Question',
+        name: faq.q,
+        acceptedAnswer: { '@type': 'Answer', text: faq.a },
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: '首页', item: siteUrl.href },
+        { '@type': 'ListItem', position: 2, name: '工具', item: new URL('/tools/', siteUrl).href },
+        { '@type': 'ListItem', position: 3, name: '外贸报价计算器', item: canonical },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout
+  lang="zh"
+  title="外贸报价计算器：FOB / CIF 成本、利润与报价反推 — 宋谦"
+  description="输入成本、数量、汇率、运费、保险费率和目标利润率，计算外贸 FOB / CIF 参考报价、单票利润与保本价。浏览器本地计算，不上传数据。"
+  path="/tools/quote-calculator"
+  translated={false}
+  wide
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </Fragment>
+
+  <div class="wrap">
+    <nav aria-label="面包屑" class="mono flex flex-wrap items-center gap-2 text-[0.6875rem] uppercase tracking-[0.12em] text-subtle">
+      <a href="/" class="focus-ring rounded-sm transition-colors hover:text-ink">首页</a>
+      <span aria-hidden="true">/</span>
+      <a href="/foreign-trade/" class="focus-ring rounded-sm transition-colors hover:text-ink">外贸</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page" class="text-muted">报价计算器</span>
+    </nav>
+
+    <header class="mt-8 max-w-[46rem]">
+      <p class="label">工具 / TOOL</p>
+      <h1 class="mt-5 text-pretty font-serif text-[clamp(2.25rem,4.6vw,3.5rem)] font-[540] leading-[1.08] tracking-[-0.03em] text-ink-strong">
+        外贸报价计算器
+      </h1>
+      <p class="mt-5 max-w-[40rem] text-pretty text-[1.0625rem] leading-[1.75] text-muted">
+        输入采购成本、数量、汇率、国内费用、海运费、保险费率和目标利润率，算出 FOB / CIF 参考报价；也可以拿一个报价反查这单的利润和保本价。
+      </p>
+      <p class="mono mt-4 text-[0.6875rem] uppercase tracking-[0.12em] text-subtle">
+        纯浏览器计算 · 不上传数据 · 更新于 <time datetime={updated}>{updated}</time>
+      </p>
+    </header>
+
+    <!-- Calculator -->
+    <section class="mt-12 max-w-[62rem]" data-calc aria-label="外贸报价计算器">
+      <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <!-- Inputs -->
+        <form class="grid gap-x-8 gap-y-6 sm:grid-cols-2" onsubmit="return false">
+          <label class="block">
+            <span class="label">单件采购成本（人民币）</span>
+            <input data-in="cost" type="number" min="0" step="0.01" inputmode="decimal" value="35" class="field mt-2 w-full" />
+          </label>
+          <label class="block">
+            <span class="label">数量（件）</span>
+            <input data-in="qty" type="number" min="1" step="1" inputmode="numeric" value="500" class="field mt-2 w-full" />
+          </label>
+          <label class="block">
+            <span class="label">汇率（1 美元 = ? 人民币）</span>
+            <input data-in="fx" type="number" min="0.01" step="0.01" inputmode="decimal" value="7.1" class="field mt-2 w-full" />
+          </label>
+          <label class="block">
+            <span class="label">国内费用合计（人民币）</span>
+            <input data-in="domestic" type="number" min="0" step="0.01" inputmode="decimal" value="1200" class="field mt-2 w-full" />
+          </label>
+          <label class="block">
+            <span class="label">海运费合计（美元）</span>
+            <input data-in="freight" type="number" min="0" step="0.01" inputmode="decimal" value="900" class="field mt-2 w-full" />
+          </label>
+          <label class="block">
+            <span class="label">保险费率（%）</span>
+            <input data-in="insurance" type="number" min="0" step="0.01" inputmode="decimal" value="0.5" class="field mt-2 w-full" />
+          </label>
+          <label class="block">
+            <span class="label">目标利润率（%）</span>
+            <input data-in="margin" type="number" min="0" max="99" step="0.1" inputmode="decimal" value="20" class="field mt-2 w-full" />
+          </label>
+          <label class="block">
+            <span class="label">报价单价（美元 / 件）</span>
+            <input data-in="price" type="number" min="0" step="0.01" inputmode="decimal" value="9" class="field mt-2 w-full" />
+          </label>
+        </form>
+
+        <!-- Outputs -->
+        <aside class="border-y border-line bg-[var(--sage-tint)]/40 px-5 py-6" aria-live="polite">
+          <p class="label">计算结果</p>
+          <dl class="mt-4 space-y-4">
+            <div>
+              <dt class="mono text-[0.625rem] uppercase tracking-[0.12em] text-subtle">建议 FOB 单价（目标利润）</dt>
+              <dd class="mt-1 font-mono text-[1.75rem] leading-none text-ink-strong">$<span data-out="fob">—</span></dd>
+            </div>
+            <div>
+              <dt class="mono text-[0.625rem] uppercase tracking-[0.12em] text-subtle">建议 CIF 单价（含运费）</dt>
+              <dd class="mt-1 font-mono text-[1.75rem] leading-none text-ink-strong">$<span data-out="cif">—</span></dd>
+            </div>
+            <hr class="border-line" />
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <dt class="mono text-[0.625rem] uppercase tracking-[0.12em] text-subtle">单票成本</dt>
+                <dd class="mt-1 font-mono text-[0.9375rem] text-ink">$<span data-out="cost">—</span></dd>
+              </div>
+              <div>
+                <dt class="mono text-[0.625rem] uppercase tracking-[0.12em] text-subtle">单票利润</dt>
+                <dd class="mt-1 font-mono text-[0.9375rem] text-ink">$<span data-out="profit">—</span></dd>
+              </div>
+              <div>
+                <dt class="mono text-[0.625rem] uppercase tracking-[0.12em] text-subtle">实际利润率</dt>
+                <dd class="mt-1 font-mono text-[0.9375rem] text-ink"><span data-out="margin">—</span>%</dd>
+              </div>
+              <div>
+                <dt class="mono text-[0.625rem] uppercase tracking-[0.12em] text-subtle">保本单价</dt>
+                <dd class="mt-1 font-mono text-[0.9375rem] text-ink">$<span data-out="breakeven">—</span></dd>
+              </div>
+            </div>
+            <p class="text-[0.75rem] leading-[1.6] text-subtle">参考值，不含退税、佣金、包装、账期与汇率波动。</p>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="mt-16 max-w-[50rem]" aria-labelledby="calc-how">
+      <h2 id="calc-how" class="label border-b border-line pb-3">怎么算的</h2>
+      <div class="prose mt-6">
+        <p>
+          FOB 参考价 = （单件采购成本 + 单件国内费用）÷ （1 − 目标利润率）。CIF 参考价在此基础上加单件海运费。
+          如果你想看一个「已经报出去的价格」赚多少，就把报价填进最后一个输入框，结果区会反算成本、利润、利润率和保本价。
+        </p>
+        <table>
+          <thead>
+            <tr><th>项目</th><th>公式</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>单件成本（美元）</td><td>采购成本 ÷ 汇率</td></tr>
+            <tr><td>单件国内费用</td><td>国内费用合计 ÷ 数量 ÷ 汇率</td></tr>
+            <tr><td>单件运费</td><td>海运费合计 ÷ 数量</td></tr>
+            <tr><td>保险（估算）</td><td>报价金额 × 保险费率</td></tr>
+            <tr><td>参考 FOB</td><td>（单件成本 + 单件国内费用）÷（1 − 目标利润率）</td></tr>
+            <tr><td>参考 CIF</td><td>（单件成本 + 单件国内费用 + 单件运费）÷（1 − 目标利润率）</td></tr>
+          </tbody>
+        </table>
+        <p class="text-[0.875rem] text-subtle">
+          注意：这里的保险费是简化估算。实际 CIF 投保通常按货值 110% 计算，具体险别与费率以保险公司为准；出口退税、佣金、包装、付款方式和账期都没有计入。
+        </p>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="mt-14 max-w-[50rem] border-t border-line pt-8" aria-labelledby="calc-faq">
+      <h2 id="calc-faq" class="font-serif text-[1.5rem] font-[540] tracking-[-0.02em] text-ink-strong">常见问题</h2>
+      <div class="mt-2 divide-y divide-line">
+        {
+          faqs.map((faq) => (
+            <details class="group py-4">
+              <summary class="flex cursor-pointer list-none items-start justify-between gap-6 text-pretty font-serif text-[1.0625rem] font-[540] leading-snug text-ink-strong transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ring)]">
+                <span>{faq.q}</span>
+                <span aria-hidden="true" class="mt-1 shrink-0 font-mono text-[0.75rem] text-subtle transition-transform duration-200 group-open:rotate-45">+</span>
+              </summary>
+              <p class="mt-3 max-w-[56ch] text-pretty text-[0.9375rem] leading-[1.75] text-muted">{faq.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Related -->
+    <section class="mt-14 max-w-[50rem] border-t border-line pt-8">
+      <div class="flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <p class="font-serif text-[1.25rem] font-[540] tracking-[-0.01em] text-ink-strong">报价只是第一步</p>
+          <p class="mt-2 max-w-[34rem] text-[0.9375rem] leading-[1.7] text-muted">
+            报价发出去之后怎么跟、客户不回怎么办，写在报价指南里；客户从哪来、怎么分层，在外贸获客指南里。
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <a href="/foreign-trade/quotation-and-pi/" class="btn btn--solid">外贸报价与 PI</a>
+          <a href="/foreign-trade/" class="btn btn--quiet">外贸指南</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <style>
+    .field {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.9375rem;
+      color: var(--ink);
+      background: var(--canvas);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.625rem 0.75rem;
+      min-height: 2.75rem;
+      transition: border-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
+    }
+    .field:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+      border-color: var(--ring);
+    }
+  </style>
+
+  <script>
+    function initQuoteCalculator() {
+      const root = document.querySelector<HTMLElement>('[data-calc]');
+      if (!root || root.dataset.bound === 'true') return;
+      root.dataset.bound = 'true';
+
+      const input = (name: string) =>
+        root.querySelector<HTMLInputElement>(`[data-in="${name}"]`);
+      const output = (name: string) => root.querySelector<HTMLElement>(`[data-out="${name}"]`);
+
+      const number = (el: HTMLInputElement | null, fallback = 0) => {
+        if (!el) return fallback;
+        const value = Number.parseFloat(el.value);
+        return Number.isFinite(value) ? value : fallback;
+      };
+      const money = (value: number, digits = 2) =>
+        value.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+      const pct = (value: number) => value.toFixed(1);
+
+      const update = () => {
+        const cost = Math.max(0, number(input('cost')));
+        const qty = Math.max(1, number(input('qty'), 1));
+        const fx = Math.max(0.01, number(input('fx'), 1));
+        const domestic = Math.max(0, number(input('domestic')));
+        const freight = Math.max(0, number(input('freight')));
+        const insuranceRate = Math.max(0, number(input('insurance'))) / 100;
+        const targetMargin = Math.min(99, Math.max(0, number(input('margin')))) / 100;
+        const price = Math.max(0, number(input('price')));
+
+        const unitProduct = cost / fx;
+        const unitDomestic = domestic / fx / qty;
+        const unitFreight = freight / qty;
+        const baseUnit = unitProduct + unitDomestic;
+        const insurance = price * qty * insuranceRate;
+        const totalCost = unitProduct * qty + unitDomestic * qty + freight + insurance;
+        const revenue = price * qty;
+        const profit = revenue - totalCost;
+        const margin = revenue > 0 ? (profit / revenue) * 100 : 0;
+        const breakeven = totalCost / qty;
+        const fob = targetMargin < 1 ? baseUnit / (1 - targetMargin) : NaN;
+        const cif = targetMargin < 1 ? (baseUnit + unitFreight) / (1 - targetMargin) : NaN;
+
+        const set = (name: string, value: string) => {
+          const el = output(name);
+          if (el) el.textContent = value;
+        };
+        set('fob', Number.isFinite(fob) ? money(fob) : '—');
+        set('cif', Number.isFinite(cif) ? money(cif) : '—');
+        set('cost', money(totalCost));
+        set('profit', money(profit));
+        set('margin', pct(margin));
+        set('breakeven', money(breakeven));
+      };
+
+      root.addEventListener('input', update);
+      update();
+    }
+
+    document.addEventListener('astro:page-load', initQuoteCalculator);
+    initQuoteCalculator();
+  </script>
+</BaseLayout>

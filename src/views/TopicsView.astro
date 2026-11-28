@@ -1,0 +1,120 @@
+---
+/**
+ * TopicsView — `/topics/` (Chinese only).
+ *
+ * The subject index: six ways into the site that cut across content types.
+ * Quiet dense rows (title, one-line description, count), no cards, no
+ * numbered section labels. `CollectionPage` + `ItemList` + `BreadcrumbList`.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, type Locale } from '../i18n/config';
+import type { Topic } from '../data/topics';
+
+interface Props {
+  lang: Locale;
+  topics: (Topic & { count: number })[];
+  total: number;
+}
+
+const { lang, topics, total } = Astro.props;
+const siteUrl = Astro.site ?? new URL(SITE.url);
+const pageUrl = new URL('/topics/', siteUrl).href;
+const title = '主题';
+const description =
+  '把写作、外贸指南、建站笔记和项目按主题重新串一遍：外贸、出海建站与 SEO、AI 与工具、网球、写作与知识管理、销售方法。';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      '@id': pageUrl,
+      name: title,
+      description,
+      url: pageUrl,
+      inLanguage: 'zh-CN',
+      isPartOf: { '@id': `${siteUrl.href}#website` },
+    },
+    {
+      '@type': 'ItemList',
+      '@id': `${pageUrl}#items`,
+      name: '主题',
+      numberOfItems: topics.length,
+      itemListElement: topics.map((topic, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: topic.title,
+        description: topic.description,
+        url: new URL(`/topics/${topic.slug}/`, siteUrl).href,
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: '首页', item: siteUrl.href },
+        { '@type': 'ListItem', position: 2, name: '主题', item: pageUrl },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout lang={lang} title={title} description={description} path="/topics" translated={false} wide>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </Fragment>
+
+  <div class="wrap">
+    <header class="max-w-[46rem] border-t border-line pt-5" data-reveal>
+      <nav aria-label="面包屑" class="mono flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.6875rem] uppercase tracking-[0.14em] text-subtle">
+        <a href="/" class="focus-ring hover:text-ink">首页</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">主题</span>
+      </nav>
+      <h1 class="mt-6 font-serif text-[clamp(2.5rem,5vw,3.75rem)] font-[540] leading-[1.05] tracking-[-0.03em] text-ink-strong">
+        主题
+      </h1>
+      <p class="mt-5 max-w-[42rem] text-pretty text-[1.0625rem] leading-[1.8] text-muted">
+        写作、外贸指南、建站笔记、项目分别躺在不同栏目里。这一页把它们按主题重新串一遍，先从感兴趣的话题进去，再跳到具体的文章。
+      </p>
+      <p class="mono mt-4 text-[0.6875rem] uppercase tracking-[0.14em] text-subtle">
+        {topics.length} 个主题 · {total} 条内容（同一条内容可归入多个主题）
+      </p>
+    </header>
+
+    <ul class="mt-10 max-w-[46rem]">
+      {
+        topics.map((topic) => (
+          <li class="border-t border-line" data-reveal>
+            <a
+              href={`/topics/${topic.slug}/`}
+              class="focus-ring group grid grid-cols-1 items-baseline gap-x-8 gap-y-2 py-5 md:grid-cols-[minmax(0,15rem)_1fr_auto]"
+            >
+              <span class="flex flex-col gap-1">
+                <span class="font-serif text-[1.25rem] font-[540] leading-snug tracking-[-0.015em] text-ink-strong group-hover:text-accent-strong">
+                  {topic.title}
+                </span>
+                <span class="mono text-[0.625rem] uppercase tracking-[0.14em] text-subtle">{topic.en}</span>
+              </span>
+              <span class="max-w-[52ch] text-pretty text-[0.9375rem] leading-[1.7] text-muted">
+                {topic.description}
+              </span>
+              <span class="mono inline-flex items-center gap-2 text-[0.6875rem] text-subtle">
+                {topic.count} 条
+                <span aria-hidden="true" class="transition-transform duration-200 group-hover:translate-x-0.5">→</span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="mt-12 flex max-w-[46rem] flex-wrap items-baseline gap-x-6 gap-y-2 border-t border-line pt-5">
+      <span class="mono text-[0.6875rem] uppercase tracking-[0.14em] text-subtle">按栏目看</span>
+      <a href="/writing/" class="focus-ring inline-flex min-h-11 items-center gap-2 text-[0.875rem] text-muted hover:text-ink">写作</a>
+      <a href="/foreign-trade/" class="focus-ring inline-flex min-h-11 items-center gap-2 text-[0.875rem] text-muted hover:text-ink">外贸</a>
+      <a href="/build/" class="focus-ring inline-flex min-h-11 items-center gap-2 text-[0.875rem] text-muted hover:text-ink">建站笔记</a>
+      <a href="/works/" class="focus-ring inline-flex min-h-11 items-center gap-2 text-[0.875rem] text-muted hover:text-ink">作品</a>
+    </div>
+  </div>
+</BaseLayout>

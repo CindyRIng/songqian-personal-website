@@ -121,6 +121,17 @@ const workJsonLd = {
     <script type="application/ld+json" set:html={JSON.stringify(workJsonLd)} />
   </Fragment>
   <div class="wrap">
+    <nav
+      aria-label="面包屑"
+      class="mono flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.6875rem] uppercase tracking-[0.12em] text-subtle"
+    >
+      <a href={localizePath('/', lang)} class="focus-ring hover:text-ink">{lang === 'zh' ? '首页' : 'Home'}</a>
+      <span aria-hidden="true">/</span>
+      <a href={localizePath('/works', lang)} class="focus-ring hover:text-ink">{lang === 'zh' ? '作品' : 'Works'}</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page" class="max-w-[26rem] truncate">{project.title}</span>
+    </nav>
+
     <!-- Back -->
     <a
       href={localizePath('/works', lang)}

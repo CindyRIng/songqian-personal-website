@@ -1,0 +1,293 @@
+---
+/**
+ * BuildSection — the compact "建站笔记" entry point on the home page.
+ *
+ * Hanging mono label + one plain line, then the first three build notes from
+ * the `build` content collection (ordered by `order`, empty-safe). Dense
+ * hairline rows, no cards, single language; 全部 → /build/. The cluster is
+ * Chinese-only, like the notes/reading/trade pages.
+ */
+import { copy, c } from '../../data/copy';
+import type { Locale } from '../../i18n/config';
+
+export interface BuildNoteItem {
+  title: string;
+  description: string;
+  keyword: string;
+  href: string;
+}
+
+interface Props {
+  lang: Locale;
+  notes: BuildNoteItem[];
+  class?: string;
+}
+
+const { lang, notes, class: className = '' } = Astro.props;
+
+const label = copy.home.buildTitle ? c(copy.home.buildTitle, lang) : '建站笔记';
+const lede = copy.home.buildLede
+  ? c(copy.home.buildLede, lang)
+  : '读哥飞 867 篇文章后，我在自己的站上试了什么。';
+---
+
+<section class:list={['build-notes', className]} aria-labelledby="build-title">
+  <div class="wrap">
+    <div class="build-head" data-reveal>
+      <h2 class="build-label mono" id="build-title">{label}</h2>
+      <p class="build-lede">{lede}</p>
+      <p class="build-actions">
+        <a class="build-action focus-ring" href="/build/">
+          全部 <span class="build-arrow" aria-hidden="true">→</span>
+        </a>
+      </p>
+    </div>
+
+    {
+      notes.length > 0 && (
+        <ul class="build-list">
+          {notes.map((note) => (
+            <li>
+              <a class="build-row focus-ring" href={note.href}>
+                <span class="build-row-head">
+                  <span class="build-title">{note.title}</span>
+                  {note.keyword && <span class="build-key mono">{note.keyword}</span>}
+                  <span class="build-row-arrow" aria-hidden="true">
+                    →
+                  </span>
+                </span>
+                <span class="build-desc">{note.description}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .build-notes {
+    margin-top: clamp(2.5rem, 4vw, 3.5rem);
+  }
+
+  .build-head {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+    gap: 0.5rem 1.25rem;
+    align-items: baseline;
+    padding-top: 0.9375rem;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .build-label {
+    font-size: 0.625rem;
+    letter-spacing: 0.1em;
+    color: var(--subtle);
+    font-weight: 400;
+  }
+
+  .build-lede {
+    font-family: var(--font-serif);
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    color: var(--muted);
+    max-width: 38rem;
+    text-wrap: pretty;
+  }
+
+  .build-actions {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 1.125rem;
+    justify-self: end;
+  }
+
+  .build-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3125rem;
+    min-height: 2.75rem;
+    margin-block: -0.8125rem;
+    padding-block: 0.8125rem;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    touch-action: manipulation;
+    transition:
+      color var(--dur-1, 120ms) ease-out,
+      border-color var(--dur-1, 120ms) ease-out;
+  }
+
+  .build-arrow {
+    color: var(--accent);
+    display: inline-block;
+    transition: transform var(--dur-2, 200ms) var(--ease-out, ease-out);
+  }
+
+  .build-action:active {
+    transform: translateY(1px);
+  }
+
+  .build-action:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: var(--ring-offset, 3px);
+    border-radius: 4px;
+  }
+
+  .build-list {
+    margin-top: 0.875rem;
+  }
+
+  .build-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3125rem;
+    padding-block: 0.9375rem 1.0625rem;
+    border-top: 1px solid var(--line);
+    border-radius: 6px;
+    color: inherit;
+    text-decoration: none;
+    touch-action: manipulation;
+    transition: background-color var(--dur-1, 120ms) ease-out;
+  }
+
+  .build-row:active {
+    background: color-mix(in oklab, var(--accent) 6%, transparent);
+  }
+
+  .build-row-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.875rem;
+    min-width: 0;
+  }
+
+  .build-title {
+    font-family: var(--font-serif);
+    font-size: 1.125rem;
+    font-weight: 500;
+    line-height: 1.45;
+    letter-spacing: 0.01em;
+    color: var(--ink-strong);
+    text-wrap: balance;
+    transition: color var(--dur-1, 120ms) ease-out;
+  }
+
+  .build-key {
+    font-size: 0.625rem;
+    letter-spacing: 0.06em;
+    color: var(--accent-strong);
+    white-space: nowrap;
+  }
+
+  .build-row-arrow {
+    margin-inline-start: auto;
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    color: var(--subtle);
+    transition:
+      transform var(--dur-2, 200ms) var(--ease-out, ease-out),
+      color var(--dur-1, 120ms) ease-out;
+  }
+
+  .build-desc {
+    max-width: 46rem;
+    font-family: var(--font-serif);
+    font-size: 0.9375rem;
+    line-height: 1.72;
+    color: var(--muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-wrap: pretty;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .build-action:hover {
+      color: var(--accent-strong);
+      border-bottom-color: var(--accent);
+    }
+
+    .build-action:hover .build-arrow {
+      transform: translateX(3px);
+    }
+
+    .build-row:hover {
+      background: color-mix(in oklab, var(--accent) 4%, transparent);
+    }
+
+    .build-row:hover .build-title {
+      color: var(--accent-strong);
+    }
+
+    .build-row:hover .build-row-arrow {
+      color: var(--accent-strong);
+      transform: translateX(3px);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .build-head {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.375rem 1rem;
+    }
+
+    .build-label {
+      order: 0;
+    }
+
+    .build-actions {
+      order: 1;
+      justify-self: end;
+    }
+
+    .build-lede {
+      order: 2;
+      grid-column: 1 / -1;
+    }
+
+    .build-action {
+      margin-block: 0;
+    }
+
+    .build-title {
+      flex: 1 0 100%;
+      font-size: 1.0625rem;
+    }
+
+    .build-key {
+      order: 2;
+    }
+
+    .build-row-arrow {
+      order: 3;
+    }
+
+    .build-desc {
+      font-size: 0.9063rem;
+      -webkit-line-clamp: 2;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .build-action,
+    .build-arrow,
+    .build-row,
+    .build-title,
+    .build-row-arrow {
+      transition: none;
+    }
+
+    .build-action:active,
+    .build-action:hover .build-arrow,
+    .build-row:hover .build-row-arrow {
+      transform: none;
+    }
+  }
+</style>

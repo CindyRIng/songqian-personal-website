@@ -1,0 +1,119 @@
+---
+/**
+ * /tools/ — small free tools built from the foreign-trade and build notes.
+ * Currently one tool; the page exists as a hub for internal linking and SEO.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../i18n/config';
+
+const siteUrl = Astro.site ?? new URL(SITE.url);
+const canonical = new URL('/tools/', siteUrl).href;
+const updated = '2026-11-28';
+
+const tools = [
+  {
+    href: '/tools/quote-calculator/',
+    title: '外贸报价计算器',
+    keyword: '外贸报价 / FOB / CIF',
+    description: '输入成本、数量、汇率、运费、保险费率和目标利润率，算出 FOB / CIF 参考报价、单票利润和保本价。纯浏览器计算，不上传数据。',
+  },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      '@id': `${canonical}#page`,
+      name: '工具',
+      description: '自己用得上、也开放出来的小工具。',
+      url: canonical,
+      inLanguage: 'zh-CN',
+      dateModified: updated,
+    },
+    {
+      '@type': 'ItemList',
+      itemListElement: tools.map((tool, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: tool.title,
+        description: tool.description,
+        url: new URL(tool.href, siteUrl).href,
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: '首页', item: siteUrl.href },
+        { '@type': 'ListItem', position: 2, name: '工具', item: canonical },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout lang="zh" title="工具" description="自己用得上、也开放出来的小工具：外贸报价计算器等。" path="/tools" translated={false} wide>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </Fragment>
+
+  <div class="wrap">
+    <nav aria-label="面包屑" class="mono flex flex-wrap items-center gap-2 text-[0.6875rem] uppercase tracking-[0.12em] text-subtle">
+      <a href="/" class="focus-ring rounded-sm transition-colors hover:text-ink">首页</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page" class="text-muted">工具</span>
+    </nav>
+
+    <header class="mt-8 max-w-[46rem]">
+      <p class="label">工具 / TOOLS</p>
+      <h1 class="mt-5 text-pretty font-serif text-[clamp(2.5rem,5.2vw,4rem)] font-[540] leading-[1.05] tracking-[-0.035em] text-ink-strong">
+        工具
+      </h1>
+      <p class="mt-6 max-w-[40rem] text-pretty text-[1.0625rem] leading-[1.8] text-muted">
+        自己工作里用得上的小工具，做出来也放在这里。不用登录，不收集数据，能离线算。
+      </p>
+      <p class="mono mt-4 text-[0.6875rem] uppercase tracking-[0.12em] text-subtle">
+        更新于 <time datetime={updated}>{updated}</time>
+      </p>
+    </header>
+
+    <section class="mt-12 max-w-[58rem]" aria-label="工具列表">
+      <ul class="divide-y divide-line border-t border-line">
+        {
+          tools.map((tool) => (
+            <li>
+              <a href={tool.href} class="group grid gap-x-8 gap-y-2 py-6 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ring)] sm:grid-cols-[minmax(0,1fr)_auto]">
+                <span>
+                  <span class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <span class="font-serif text-[1.375rem] font-[540] tracking-[-0.015em] text-ink-strong transition-colors group-hover:text-accent">
+                      {tool.title}
+                    </span>
+                    <span class="mono text-[0.625rem] uppercase tracking-[0.1em] text-subtle">{tool.keyword}</span>
+                  </span>
+                  <span class="mt-1 block max-w-[44rem] text-pretty text-[0.9375rem] leading-[1.7] text-muted">
+                    {tool.description}
+                  </span>
+                </span>
+                <span aria-hidden="true" class="mono self-center text-[0.75rem] text-subtle transition-transform duration-200 group-hover:translate-x-1">
+                  →
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="mt-14 max-w-[50rem] border-t border-line pt-8">
+      <div class="flex flex-wrap items-end justify-between gap-6">
+        <p class="max-w-[34rem] text-[0.9375rem] leading-[1.7] text-muted">
+          工具来自实际工作里的重复动作；用法和边界写在每个工具页下面，不写「一键解决」。
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <a href="/foreign-trade/" class="btn">外贸指南</a>
+          <a href="/build/" class="btn btn--quiet">建站笔记</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

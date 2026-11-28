@@ -62,6 +62,9 @@ export const GET: APIRoute = async () => {
   lines.push(`- [外贸 / Foreign trade](${url('/foreign-trade/')}): 外贸获客与客户管理指南 (Chinese)`);
   lines.push(`- [外贸咨询 / Consulting](${url('/consulting/')}): 个人身份的外贸获客诊断、客户管理系统落地、团队培训 (Chinese)`);
   lines.push(`- [外贸术语表 / Glossary](${url('/foreign-trade/glossary/')}): 客户、报价、单据、物流与获客常用词 (Chinese)`);
+  lines.push(`- [建站笔记 / Build notes](${url('/build/')}): 读哥飞 867 篇出海建站文章后的原创笔记：选词、建站、收录、排名、外链、数据 (Chinese)`);
+  lines.push(`- [工具 / Tools](${url('/tools/')}): 外贸报价计算器等小工具 (Chinese)`);
+  lines.push(`- [主题 / Topics](${url('/topics/')}): 按主题聚合外贸、建站 SEO、AI、网球、写作与销售的内容 (Chinese)`);
   lines.push(`- [English home](${url('/en/')})`);
   lines.push('');
   lines.push('## Foreign trade (Chinese)');
@@ -79,6 +82,19 @@ export const GET: APIRoute = async () => {
     lines.push(`- Q: ${faq.q}`);
     lines.push(`  A: ${faq.a}`);
   }
+  lines.push('');
+  lines.push('## Build notes (Chinese)');
+  lines.push('');
+  lines.push('原创阅读笔记，方法框架来自公众号「哥飞」（867 篇文章，编译为本地知识库），已用自己的话重写，不是转载、不代表哥飞本人。');
+  lines.push('');
+  const buildNotes = (await getCollection('build', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
+  for (const note of buildNotes) {
+    lines.push(`- [${note.data.title}](${url(`/build/${note.id}/`)}): ${note.data.description}`);
+  }
+  lines.push('');
+  lines.push('## Tools (Chinese)');
+  lines.push('');
+  lines.push(`- [外贸报价计算器](${url('/tools/quote-calculator/')}): 输入成本、汇率、运费、保险费率和目标利润率，计算 FOB / CIF 参考报价与单票利润；纯浏览器计算。`);
   lines.push('');
   lines.push('## Recent notes (Chinese)');
   lines.push('');

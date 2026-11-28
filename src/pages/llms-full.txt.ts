@@ -129,6 +129,36 @@ export const GET: APIRoute = async () => {
     }
   }
 
+  const buildNotes = (await getCollection('build', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
+  out.push('# 出海建站笔记 / Build notes (Chinese, original reading notes)', '');
+  out.push('方法框架来自公众号「哥飞」2019–2026 年的 867 篇文章，由宋谦用自己的话重写并结合自己的站验证；原文版权归哥飞所有，不是转载。', '');
+  for (const note of buildNotes) {
+    out.push(`## ${note.data.title}`);
+    out.push('');
+    out.push(`URL: ${url(`/build/${note.id}/`)}`);
+    out.push(`Updated: ${note.data.updated.toISOString().slice(0, 10)}`);
+    out.push('');
+    out.push(note.data.description);
+    out.push('');
+    if (note.data.summary.length) {
+      for (const point of note.data.summary) out.push(`- ${point}`);
+      out.push('');
+    }
+    out.push(toPlain(note.body ?? ''));
+    out.push('');
+    for (const faq of note.data.faqs) {
+      out.push(`Q: ${faq.q}`);
+      out.push(`A: ${faq.a}`);
+      out.push('');
+    }
+  }
+
+  out.push('# 外贸报价计算器 / Quote calculator', '');
+  out.push(`URL: ${url('/tools/quote-calculator/')}`);
+  out.push('');
+  out.push('输入单件采购成本、数量、汇率、国内费用、海运费、保险费率和目标利润率，计算 FOB / CIF 参考报价、单票成本、利润、实际利润率和保本价；纯浏览器计算，不上传数据。不含出口退税、佣金、包装与账期。');
+  out.push('');
+
   out.push('# 外贸术语表 / Glossary', '');
   out.push(`URL: ${url('/foreign-trade/glossary/')} · Updated: ${glossaryUpdated}`);
   out.push('');

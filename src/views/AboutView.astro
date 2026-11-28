@@ -319,6 +319,12 @@ const aboutJsonLd = {
     <p class="mt-14 max-w-[46rem] border-t border-line pt-8 font-serif text-[0.9375rem] italic leading-relaxed text-subtle" data-reveal>
       — {lt(about.signature, lang)}
     </p>
+
+    {lang === 'zh' && (
+      <p class="about-build-note mt-5 max-w-[46rem] font-serif text-[0.9375rem] leading-relaxed text-muted" data-reveal>
+        最近在整理一套出海建站笔记：<a class="link" href="/build/">建站笔记</a>
+      </p>
+    )}
   </article>
 
   <Fragment slot="scripts">

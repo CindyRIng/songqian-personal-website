@@ -1,0 +1,10 @@
+---
+import TopicsView from '../../views/TopicsView.astro';
+import { countTopicItems, getTopicSources, topics } from '../../data/topics';
+import { defaultLocale } from '../../i18n/config';
+
+const sources = await getTopicSources();
+const rows = topics.map((topic) => ({ ...topic, count: countTopicItems(sources, topic) }));
+---
+
+<TopicsView lang={defaultLocale} topics={rows} total={sources.length} />

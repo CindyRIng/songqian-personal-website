@@ -2,7 +2,7 @@
 
 The personal site of **宋谦 (Song Qian)** — account manager at [Fumamx](https://www.fumamx.com) in Shijiazhuang, 2026 graduate in IoT engineering, and someone who writes tools, keeps a diary, reads software architecture and calculus, and plays tennis.
 
-Not a portfolio template: a content-first site built from an Obsidian vault of **392 days of journaling, 561 notes and 43 project logs**. Chinese is the primary language; the ten essays are also available in English under `/en/`. It also hosts a practical Chinese **外贸 (foreign-trade) knowledge cluster** — lead generation, customer-management systems, cold outreach, Canton Fair follow-up and AI — plus an independent consulting page.
+Not a portfolio template: a content-first site built from an Obsidian vault of **392 days of journaling, 561 notes and 43 project logs**. Chinese is the primary language; the ten essays are also available in English under `/en/`. It also hosts a practical Chinese **外贸 (foreign-trade) knowledge cluster** — lead generation, customer-management systems, cold outreach, Canton Fair follow-up and AI — plus an independent consulting page, a **build-notes section** distilled from 哥飞's 867-article methodology, six topic hubs, and a small free quote calculator.
 
 **Live:** https://songqian.me · **Repo:** https://github.com/CindyRIng/songqian-personal-website
 
@@ -24,6 +24,14 @@ Not a portfolio template: a content-first site built from an Obsidian vault of *
 | --- | --- |
 | ![外贸 hub](docs/screenshots/trade-hub.jpg) | ![外贸客户管理系统](docs/screenshots/trade-guide.jpg) |
 
+| Build notes | Quote calculator |
+| --- | --- |
+| ![出海建站笔记](docs/screenshots/build-hub.jpg) | ![外贸报价计算器](docs/screenshots/tool-quote.jpg) |
+
+| Topic hubs | Build note |
+| --- | --- |
+| ![Topics](docs/screenshots/topics.jpg) | ![Build note](docs/screenshots/build-note.jpg) |
+
 | Mobile | Mobile menu |
 | --- | --- |
 | ![Home mobile](docs/screenshots/home-390.jpg) | ![Mobile menu](docs/screenshots/menu-390.jpg) |
@@ -38,7 +46,7 @@ Not a portfolio template: a content-first site built from an Obsidian vault of *
 | Styling | [Tailwind CSS 4](https://tailwindcss.com) + a small semantic token system in `src/styles/global.css` |
 | Type | Source Serif 4, Inter, JetBrains Mono — self-hosted variable fonts (Fontsource) |
 | i18n | Astro native i18n routing; Chinese at `/`, English at `/en/`; typed dictionary + `src/data/copy.ts` |
-| Content | Astro Content Collections (MDX) for essays and projects; typed data modules for notes, reading and `now` |
+| Content | Astro Content Collections (MDX) for essays, projects, trade guides and build notes; typed data modules for notes, reading, `now`, topics and the quote calculator |
 | Hosting | Cloudflare Pages (custom domain, www → apex 301, legacy host redirect) |
 
 ## Routes
@@ -57,6 +65,10 @@ Not a portfolio template: a content-first site built from an Obsidian vault of *
 | `/foreign-trade/<slug>/` | Ten guides: 外贸客户管理系统 · 外贸获客 · 开发信与电话开发 · 广交会跟进 · 外贸 AI · 海关数据 · 领英开发 · 报价与 PI · 客户跟进 · 外贸新人 30 天 (Chinese only) |
 | `/foreign-trade/glossary/` | 30 外贸术语 in four groups, anchored and cross-linked to the guides (Chinese only) |
 | `/consulting/` | Personal-scope 外贸咨询与培训: 获客诊断 / 客户管理系统落地 / 团队培训, with FAQ and a clear disclaimer (Chinese only) |
+| `/build/` | 出海建站笔记 hub: attribution, 11-step roadmap, audit of this site, FAQ (Chinese only) |
+| `/build/<slug>/` | Eight original reading notes distilled from 哥飞's 867 articles: find words, build, indexing, ranking, links, data, 30-day plan (Chinese only) |
+| `/topics/` + `/topics/<slug>/` | Six topic hubs (外贸 / 建站 SEO / AI / 网球 / 写作与知识管理 / 销售) aggregating related content (Chinese only) |
+| `/tools/` + `/tools/quote-calculator/` | Free 外贸报价计算器: FOB/CIF reference price, profit, margin, break-even; browser-only (Chinese only) |
 | `/en/…` | English versions of home, about, timeline, works, writing and articles |
 | `/rss.xml`, `/en/rss.xml` | One localized feed per language (10 items each) |
 
@@ -72,6 +84,13 @@ Not a portfolio template: a content-first site built from an Obsidian vault of *
 - **Foreign-trade guides (10, Chinese):** 外贸客户管理系统 · 外贸获客 · 外贸开发信与电话开发 · 广交会客户跟进 · 外贸 AI · 海关数据 · 领英开发客户 · 外贸报价与 PI · 外贸客户跟进 · 外贸新人 30 天. Each 1,800–2,500 字, with TL;DR, tables, SOPs, FAQs and internal links.
 - **Glossary (30 terms):** customers/leads, quotation/contract, logistics/customs, acquisition/channels.
 - **Consulting page:** personal-capacity services and constraints, not a software sales page.
+- **Build notes (8, Chinese):** an original reading notebook on building and ranking websites, with attribution to 哥飞 and a comparison table of what was actually applied here.
+- **Topic hubs (6):** 外贸 · 出海建站与 SEO · AI 与工具 · 网球 · 写作与知识管理 · 销售方法.
+- **Tool (1):** 外贸报价计算器 with formulas, FAQ and a clear disclaimer.
+
+### 出海建站笔记 / Build notes — attribution
+
+The `/build/` section is written from a local knowledge base compiled by Song Qian from 公众号「哥飞」's 2019–2026 articles (867 pieces → 106 wiki pages / 11 SOPs). **No original article text is republished.** The pages here are first-person reading notes that re-state the methods in the author's own words, add what was tried on this site, and link to the source attribution on every page. Copyright in the original articles belongs to 哥飞; the notes are not official and imply no endorsement.
 
 ### Where the content comes from
 
@@ -89,11 +108,12 @@ src/
 │   ├── projects/    # featured cards, rows, layer diagram
 │   ├── timeline/    # timeline entries + type colours
 │   ├── writing/     # essay rows, TOC, reading enhancements
-│   └── views/       # GuideView, GlossaryView, ConsultingView, …
+│   └── views/       # GuideView, BuildNoteView, GlossaryView, ConsultingView, TopicView, …
 ├── content/
 │   ├── posts/{zh,en}/<slug>.mdx
 │   ├── projects/{zh,en}/<slug>.mdx
-│   └── guides/<slug>.mdx          # 外贸 guides (zh-only)
+│   ├── guides/<slug>.mdx          # 外贸 guides (zh-only)
+│   └── build/<slug>.mdx           # 出海建站笔记 (zh-only)
 ├── data/
 │   ├── copy.ts      # ← page-level strings, zh + en
 │   ├── profile.ts   # ← identity, bio, contact, colophon
@@ -103,7 +123,8 @@ src/
 │   ├── now.ts       # ← the /now snapshot
 │   ├── about.ts     # ← about-page sections
 │   ├── foreignTrade.ts  # ← 外贸 hub copy + FAQ
-│   └── glossary.ts      # ← 30 外贸术语
+│   ├── glossary.ts      # ← 30 外贸术语
+│   └── topics.ts        # ← 6 topic hubs + matching rules
 ├── i18n/            # locales (zh default, en), typed dictionary, helpers
 ├── layouts/BaseLayout.astro
 ├── lib/             # posts / projects helpers
@@ -121,7 +142,10 @@ src/
 6. **Timeline** — `src/data/timeline.ts` (`cv: true` rows appear on About).
 7. **Essays** — `src/content/posts/{zh,en}/<slug>.mdx`; covers in `public/images/posts/<slug>.webp` (og variants in `public/og/posts/`).
 8. **外贸 guides** — `src/content/guides/<slug>.mdx` (`summary`, `faqs`, `keywords`, `related` drive the template and schema); glossary in `src/data/glossary.ts`; consulting copy in `src/views/ConsultingView.astro`.
-9. **Domain** — `site` in `astro.config.mjs`, `SITE.url` in `src/i18n/config.ts`, `public/robots.txt`.
+9. **Build notes** — `src/content/build/<slug>.mdx` (`summary`, `faqs`, `keywords`, `related`, `order`); hub copy and the site audit table in `src/pages/build/index.astro`. Keep the 哥飞 attribution line on every note and never paste original article text.
+10. **Topic hubs** — `src/data/topics.ts` (slug/title/description/intro/tags; matching runs against posts, guides, build notes and projects).
+11. **Quote calculator** — `src/pages/tools/quote-calculator.astro` (formula + copy + FAQ; all maths client-side).
+12. **Domain** — `site` in `astro.config.mjs`, `SITE.url` in `src/i18n/config.ts`, `public/robots.txt`.
 
 ## Commands
 
@@ -168,18 +192,18 @@ E-E-A-T signals: first-person experience (2,700 calls / 3 deals / 6 self-built t
 
 ## SEO & GEO
 
-- **Canonical domain** `songqian.me`, `hreflang` zh-CN / en / x-default (Chinese-only pages: zh-CN + x-default), per-page titles and descriptions, per-article 1200×630 social images, XML sitemap (60 URLs), two RSS feeds (10 items each), `rel=me` identity links.
-- **Structured data:** `Person`, `WebSite`, `Blog`, `BlogPosting` + `BreadcrumbList`, `CollectionPage` + `ItemList`, `SoftwareApplication`/`CreativeWork`, `ProfilePage` + `FAQPage`, `TechArticle` + `FAQPage` on every trade guide, `DefinedTermSet` for the glossary, `ProfessionalService` + `FAQPage` on consulting — all validated JSON-LD (117 blocks, 0 errors).
-- **GEO:** `/llms.txt` (entity facts, page map, recent notes/now/reading, all ten 外贸 guides and FAQ) and `/llms-full.txt` (~250 KB: full essays, case studies, notes, now, reading, all ten trade guides with FAQs, the 30-term glossary and consulting summary) generated at build time; `robots.txt` welcomes major LLM crawlers; IndexNow submission to Bing/Yandex.
+- **Canonical domain** `songqian.me`, `hreflang` zh-CN / en / x-default (Chinese-only pages: zh-CN + x-default), per-page titles and descriptions, per-article 1200×630 social images, XML sitemap (78 URLs), two RSS feeds (10 items each), `rel=me` identity links.
+- **Structured data:** `Person`, `WebSite`, `Blog`, `BlogPosting` + `BreadcrumbList`, `CollectionPage` + `ItemList`, `SoftwareApplication`/`CreativeWork`, `ProfilePage` + `FAQPage`, `TechArticle` + `FAQPage` on every trade guide, `DefinedTermSet` for the glossary, `ProfessionalService` + `FAQPage` on consulting — all validated JSON-LD (153 blocks, 0 errors).
+- **GEO:** `/llms.txt` (entity facts, page map, recent notes/now/reading, all ten 外贸 guides, eight build notes, tools and FAQ) and `/llms-full.txt` (~300 KB: full essays, case studies, notes, now, reading, trade guides, build notes, glossary, tool summary and consulting) generated at build time; `robots.txt` welcomes major LLM crawlers; IndexNow submission to Bing/Yandex.
 - **Google Search Console:** verification is wired through `SITE.googleVerification` in `src/i18n/config.ts` (HTML-tag method); paste the token from GSC, redeploy, click verify, then submit `https://songqian.me/sitemap-index.xml`.
 - **Legacy URLs:** `/projects/*` → `/works/*`; old `/zh /ja /es /fr /de` prefixes → the two-language routes. The old `pages.dev` host 301s to the domain via `functions/_middleware.ts`.
 
 ## Verification
 
-- 62 pages build clean; 0 broken internal links; 0 console errors; one `<h1>` per page.
+- 80 pages build clean; 0 broken internal links; 0 console errors; one `<h1>` per page.
 - CLS 0; no horizontal overflow at 320 / 390 / 768 / 1024 / 1440.
 - Keyboard walkthroughs on all interactive flows; reduced-motion and no-JS passes on every page type.
 
 ## License
 
-Content © Song Qian. Code MIT.
+Content © Song Qian. Code MIT. The `/build/` notes summarise methods from 公众号「哥飞」; copyright in the original articles remains with 哥飞, and no original article text is reproduced.

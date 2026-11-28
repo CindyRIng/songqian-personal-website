@@ -60,6 +60,7 @@ export const foreignTrade = {
 
   /** Cross-links shown at the bottom of the hub. */
   relatedLinks: [
+    { href: '/tools/quote-calculator/', label: '外贸报价计算器', note: 'FOB / CIF 成本、利润与保本价' },
     { href: '/foreign-trade/glossary/', label: '外贸术语表', note: '报价、单据、物流与获客常用词' },
     { href: '/consulting/', label: '外贸咨询与培训', note: '获客诊断 / 客户管理系统落地 / 团队培训' },
     { href: '/works/fuma-platform/', label: '外贸客户管理工具实践', note: '把孚盟网页端封装成可编程接口' },

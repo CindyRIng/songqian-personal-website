@@ -1,0 +1,299 @@
+---
+/**
+ * /build/ — 出海建站笔记 hub.
+ *
+ * The methodology is distilled from 公众号「哥飞」2019–2026 年的 867 篇文章
+ * (compiled into a local knowledge base). The pages here are original reading
+ * notes, not republished articles, with attribution on every page.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { SITE } from '../../i18n/config';
+
+const siteUrl = Astro.site ?? new URL(SITE.url);
+const canonical = new URL('/build/', siteUrl).href;
+const updated = '2026-11-28';
+
+const notes = (await getCollection('build', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order
+);
+
+const steps = [
+  { step: '01', action: '定方向', done: '能用一句话说清「谁、什么场景、完成什么动作」，且这个动作有人在搜', slug: 'direction-and-words' },
+  { step: '02', action: '找词', done: '候选词 ≥50 个，清理到 10–30 个', slug: 'direction-and-words' },
+  { step: '03', action: '判词 + 定结构', done: '按 kdroi 排序、KGR 过线、人工看 SERP，锁定 1–3 个词和 5–10 个页面', slug: 'direction-and-words' },
+  { step: '04', action: '建站', done: '正文出现在 HTML 里；一个 H1、唯一 Title；域名和解析就绪', slug: 'build-and-launch' },
+  { step: '05', action: '上线', done: 'HTTPS 正常、统计覆盖、GSC 验证、sitemap 提交', slug: 'build-and-launch' },
+  { step: '06', action: '页面与站内 SEO', done: '页面类型匹配 SERP、TDH 合规、canonical 自指、首页到内页 ≤4 次点击', slug: 'pages-and-indexing' },
+  { step: '07', action: '收录', done: '目标页进入谷歌索引（1 小时–3 天正常）', slug: 'pages-and-indexing' },
+  { step: '08', action: '出词与排名', done: 'GSC 出现目标查询的曝光；新词按周、老词按月看', slug: 'ranking-and-signals' },
+  { step: '09', action: '外链与推广', done: '每月稳定新增相关外链；社区渠道有记录', slug: 'links-and-distribution' },
+  { step: '10', action: '数据与诊断', done: '每周记录曝光/点击/排名；能判断该等、该改还是该换', slug: 'data-and-stop-loss' },
+  { step: '11', action: '变现与放大', done: '有收入且收款跑通；模式可复制到下一个站', slug: 'first-site-30-days' },
+];
+
+const audit = [
+  { item: '页面结构', did: '从作品集改成 hub-and-spoke：外贸 12 页 + 建站笔记 + 主题聚合页', result: '62 页 / 60 个 sitemap URL' },
+  { item: '渲染方式', did: 'Astro 静态输出，正文直出 HTML', result: 'view-source 可搜到正文，通过' },
+  { item: '收录', did: 'sitemap、canonical、hreflang、IndexNow 提交', result: '60 个 URL 已提交；GSC 验证待完成' },
+  { item: '内链深度', did: '首页 → 栏目 → 内页，每篇笔记/指南互相链接', result: '主要内页 ≤3 次点击可达' },
+  { item: '外链', did: '还没系统做', result: '0 条；这是下一阶段重点' },
+  { item: '更新节奏', did: '长文和指南按更新日期维护', result: '部分做到，还不稳定' },
+];
+
+const faqs = [
+  {
+    q: '出海建站应该从哪里开始？',
+    a: '不是先买域名、先做首页，而是先收词：先看用户到底在搜什么，再决定做几个页面、每个页面接什么需求。',
+  },
+  {
+    q: '独立开发怎么找需求？',
+    a: '从真实网站出发：看榜单、看竞品页面、看谷歌下拉与相关搜索，把「有人已经拿到流量」的页面反向拆成关键词。自造品牌名不算需求。',
+  },
+  {
+    q: '新站做 SEO 多久能看到效果？',
+    a: '收录可能几小时到三天；出词通常按周看，新词一两周有反应不稀奇；老词进首页多数要几个月，明显正反馈四个月才出现也很常见。',
+  },
+  {
+    q: '新站要不要买外链？',
+    a: '先把页面和收录做好，再做 10–20 条相关的高质量外链。外链见效一般 3–6 个月；刚发完排名波动，70 天内不要急着撤销或加量。',
+  },
+  {
+    q: '新站要不要批量上页面？',
+    a: '不要。先把 5–10 个精品页面做出曝光，大约 100 个页面进前 20 名之后再考虑批量；前面一批不出词，继续铺只会放大低质信号。',
+  },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      '@id': `${canonical}#page`,
+      name: '出海建站笔记',
+      description:
+        '把哥飞 867 篇出海建站文章蒸馏成 8 篇读书笔记，并在自己的站上验证：选词、建站、收录、排名、外链、数据与止损。',
+      url: canonical,
+      inLanguage: 'zh-CN',
+      dateModified: updated,
+      isPartOf: { '@type': 'WebSite', url: siteUrl.href },
+    },
+    {
+      '@type': 'ItemList',
+      name: '出海建站笔记',
+      itemListElement: notes.map((note, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: note.data.title,
+        description: note.data.description,
+        url: new URL(`/build/${note.id}/`, siteUrl).href,
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: '首页', item: siteUrl.href },
+        { '@type': 'ListItem', position: 2, name: '建站笔记', item: canonical },
+      ],
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((faq) => ({
+        '@type': 'Question',
+        name: faq.q,
+        acceptedAnswer: { '@type': 'Answer', text: faq.a },
+      })),
+    },
+  ],
+};
+---
+
+<BaseLayout
+  lang="zh"
+  title="出海建站笔记"
+  description="读哥飞 867 篇出海建站文章后的原创笔记：选词、建站、收录、排名、外链、数据与止损，并在 songqian.me 上逐项验证。"
+  path="/build"
+  translated={false}
+  wide
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </Fragment>
+
+  <div class="wrap">
+    <nav aria-label="面包屑" class="mono flex flex-wrap items-center gap-2 text-[0.6875rem] uppercase tracking-[0.12em] text-subtle">
+      <a href="/" class="focus-ring rounded-sm transition-colors hover:text-ink">首页</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page" class="text-muted">建站笔记</span>
+    </nav>
+
+    <header class="mt-8 max-w-[50rem]">
+      <p class="label">出海建站 / BUILD NOTES</p>
+      <h1 class="mt-5 text-pretty font-serif text-[clamp(2.5rem,5.2vw,4rem)] font-[540] leading-[1.05] tracking-[-0.035em] text-ink-strong">
+        出海建站笔记
+      </h1>
+      <p class="mt-6 max-w-[42rem] text-pretty text-[1.0625rem] leading-[1.8] text-muted">
+        2026 年 11 月，我花了一个星期，把公众号「哥飞」2019–2026 年的 867 篇文章编译成一套本地知识库，又把能直接执行的部分重写成这 8 篇笔记。不是教程搬运，是我读完之后，拿自己的站试了一遍的记录。
+      </p>
+      <p class="mono mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.6875rem] uppercase tracking-[0.12em] text-subtle">
+        <span>宋谦</span>
+        <span aria-hidden="true">·</span>
+        <time datetime={updated}>更新于 {updated}</time>
+        <span aria-hidden="true">·</span>
+        <span>{notes.length} 篇笔记</span>
+      </p>
+    </header>
+
+    <!-- Attribution -->
+    <aside class="mt-8 max-w-[50rem] border-l-2 border-[var(--accent-line)] pl-4 text-[0.875rem] leading-[1.75] text-subtle">
+      方法框架、公式与阈值来自公众号「哥飞」的文章；原文版权归哥飞所有。这里是用自己的话重写的阅读笔记，不是转载，也不代表哥飞本人。想系统学习，建议直接关注他的公众号。
+    </aside>
+
+    <!-- TL;DR -->
+    <aside class="mt-12 max-w-[50rem] border-y border-line bg-[var(--sage-tint)]/40 px-5 py-6 sm:px-7" aria-label="先说结论">
+      <p class="label">先说结论</p>
+      <ul class="mt-4 space-y-3">
+        {[
+          '先收词，再做首页。词选错了，页面做得再漂亮也是浪费。',
+          '正文必须随 HTML 返回。靠 JS 渲染出来的页面，谷歌经常读不到。',
+          '收录不等于排名。出词之后只做小改，观察 7–14 天再判断。',
+          '外链一般 3–6 个月才见效；刚发完排名波动，70 天内不要乱动。',
+        ].map((item) => (
+          <li class="flex gap-3 text-pretty text-[0.9375rem] leading-[1.75] text-ink">
+            <span aria-hidden="true" class="mt-[0.55em] size-1 shrink-0 rounded-full bg-[var(--accent)]"></span>
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+    </aside>
+
+    <!-- Notes -->
+    <section class="mt-16 max-w-[58rem]" aria-labelledby="build-notes">
+      <div class="flex items-baseline justify-between gap-4 border-b border-line pb-3">
+        <h2 id="build-notes" class="label">笔记</h2>
+        <span class="mono text-[0.625rem] uppercase tracking-[0.12em] text-subtle">按顺序读，或挑需要的</span>
+      </div>
+      <ol class="divide-y divide-line">
+        {
+          notes.map((note, index) => (
+            <li>
+              <a
+                href={`/build/${note.id}/`}
+                class="group grid gap-x-8 gap-y-2 py-6 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ring)] sm:grid-cols-[3.5rem_minmax(0,1fr)]"
+              >
+                <span class="mono pt-1 text-[0.6875rem] tracking-[0.1em] text-subtle">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <span>
+                  <span class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <span class="font-serif text-[1.25rem] font-[540] leading-snug tracking-[-0.015em] text-ink-strong transition-colors group-hover:text-accent">
+                      {note.data.title}
+                    </span>
+                    <span class="mono text-[0.625rem] uppercase tracking-[0.1em] text-subtle">{note.data.keywords[0]}</span>
+                  </span>
+                  <span class="mt-1 block max-w-[44rem] text-pretty text-[0.9375rem] leading-[1.7] text-muted">
+                    {note.data.description}
+                  </span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <!-- 11 steps -->
+    <section class="mt-16 max-w-[58rem]" aria-labelledby="build-steps">
+      <h2 id="build-steps" class="label border-b border-line pb-3">11 步路线图</h2>
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full border-collapse text-left text-[0.875rem] leading-[1.6]">
+          <thead>
+            <tr class="border-b border-line-strong">
+              <th class="py-2 pr-4 font-sans text-[0.6875rem] font-medium uppercase tracking-[0.1em] text-subtle">步骤</th>
+              <th class="py-2 pr-4 font-sans text-[0.6875rem] font-medium uppercase tracking-[0.1em] text-subtle">做什么</th>
+              <th class="py-2 font-sans text-[0.6875rem] font-medium uppercase tracking-[0.1em] text-subtle">做到什么算完成</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              steps.map((step) => (
+                <tr class="border-b border-line align-top">
+                  <td class="py-2.5 pr-4 font-mono text-[0.75rem] text-subtle">{step.step}</td>
+                  <td class="py-2.5 pr-4 text-ink">
+                    <a href={`/build/${step.slug}/`} class="transition-colors hover:text-accent">{step.action}</a>
+                  </td>
+                  <td class="py-2.5 text-muted">{step.done}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- My site audit -->
+    <section class="mt-16 max-w-[58rem]" aria-labelledby="build-audit">
+      <h2 id="build-audit" class="label border-b border-line pb-3">我拿自己的站试了什么</h2>
+      <p class="mt-4 max-w-[46rem] text-pretty text-[0.9375rem] leading-[1.75] text-muted">
+        这些笔记不是读完就完了。我把能立刻做的先在 songqian.me 上跑了一遍，下面是对照表——包括还没做到的。
+      </p>
+      <div class="mt-5 overflow-x-auto">
+        <table class="w-full border-collapse text-left text-[0.875rem] leading-[1.6]">
+          <thead>
+            <tr class="border-b border-line-strong">
+              <th class="py-2 pr-4 font-sans text-[0.6875rem] font-medium uppercase tracking-[0.1em] text-subtle">项目</th>
+              <th class="py-2 pr-4 font-sans text-[0.6875rem] font-medium uppercase tracking-[0.1em] text-subtle">我做了什么</th>
+              <th class="py-2 font-sans text-[0.6875rem] font-medium uppercase tracking-[0.1em] text-subtle">结果</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              audit.map((row) => (
+                <tr class="border-b border-line align-top">
+                  <td class="py-2.5 pr-4 text-ink">{row.item}</td>
+                  <td class="py-2.5 pr-4 text-muted">{row.did}</td>
+                  <td class="py-2.5 text-muted">{row.result}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="mt-16 max-w-[50rem] border-t border-line pt-8" aria-labelledby="build-faq">
+      <h2 id="build-faq" class="font-serif text-[1.5rem] font-[540] tracking-[-0.02em] text-ink-strong">常见问题</h2>
+      <div class="mt-2 divide-y divide-line">
+        {
+          faqs.map((faq) => (
+            <details class="group py-4">
+              <summary class="flex cursor-pointer list-none items-start justify-between gap-6 text-pretty font-serif text-[1.0625rem] font-[540] leading-snug text-ink-strong transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ring)]">
+                <span>{faq.q}</span>
+                <span aria-hidden="true" class="mt-1 shrink-0 font-mono text-[0.75rem] text-subtle transition-transform duration-200 group-open:rotate-45">+</span>
+              </summary>
+              <p class="mt-3 max-w-[56ch] text-pretty text-[0.9375rem] leading-[1.75] text-muted">{faq.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Related -->
+    <section class="mt-16 max-w-[50rem] border-t border-line pt-8">
+      <div class="flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <p class="font-serif text-[1.25rem] font-[540] tracking-[-0.01em] text-ink-strong">这套方法也用在别的栏目里</p>
+          <p class="mt-2 max-w-[34rem] text-[0.9375rem] leading-[1.7] text-muted">
+            外贸内容簇是按「先收词、再做页面」搭的；我的工具和作品则用来验证「工具页也要有文字」。
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <a href="/foreign-trade/" class="btn">外贸指南</a>
+          <a href="/works/" class="btn btn--quiet">作品</a>
+          <a href="/about/" class="btn btn--quiet">关于我</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

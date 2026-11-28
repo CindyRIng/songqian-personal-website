@@ -1,0 +1,168 @@
+---
+/**
+ * TopicView — `/topics/<slug>/` (Chinese only).
+ *
+ * A subject hub: full intro, the topic's tag vocabulary, and a quiet list of
+ * every matching item (essays, trade guides, build notes, projects) sorted
+ * newest-first with type + date labels. If the topic is still thin we say so
+ * and link back to the index and the sections — no fake listicles.
+ *
+ * JSON-LD: CollectionPage + ItemList + BreadcrumbList.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, type Locale } from '../i18n/config';
+import { kindCounts, otherTopics, type Topic, type TopicItem, type TopicKind } from '../data/topics';
+
+interface Props {
+  lang: Locale;
+  topic: Topic;
+  items: TopicItem[];
+  total: number;
+}
+
+const { lang, topic, items, total } = Astro.props;
+const siteUrl = Astro.site ?? new URL(SITE.url);
+const pageUrl = new URL(`/topics/${topic.slug}/`, siteUrl).href;
+const title = `${topic.title}｜主题`;
+const description = topic.description;
+const counts = kindCounts(items);
+const related = otherTopics(topic.slug);
+
+const summaryParts = (Object.entries(counts) as [TopicKind, number][])
+  .filter(([, count]) => count > 0)
+  .map(([kind, count]) => `${kindLabel(kind)} ${count}`);
+
+function kindLabel(kind: TopicKind): string {
+  return { post: '写作', guide: '外贸指南', build: '建站笔记', project: '项目' }[kind];
+}
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      '@id': pageUrl,
+      name: title,
+      description,
+      url: pageUrl,
+      inLanguage: 'zh-CN',
+      isPartOf: { '@id': `${siteUrl.href}#website` },
+      about: topic.tags.map((tag) => ({ '@type': 'Thing', name: tag })),
+    },
+    {
+      '@type': 'ItemList',
+      '@id': `${pageUrl}#items`,
+      name: topic.title,
+      numberOfItems: items.length,
+      itemListElement: items.map((item, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: item.title,
+        description: item.description,
+        url: new URL(item.href, siteUrl).href,
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: '首页', item: siteUrl.href },
+        { '@type': 'ListItem', position: 2, name: '主题', item: new URL('/topics/', siteUrl).href },
+        { '@type': 'ListItem', position: 3, name: topic.title, item: pageUrl },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout lang={lang} title={title} description={description} path={`/topics/${topic.slug}`} translated={false} wide>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </Fragment>
+
+  <div class="wrap">
+    <header class="max-w-[46rem] border-t border-line pt-5" data-reveal>
+      <nav aria-label="面包屑" class="mono flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.6875rem] uppercase tracking-[0.14em] text-subtle">
+        <a href="/" class="focus-ring hover:text-ink">首页</a>
+        <span aria-hidden="true">/</span>
+        <a href="/topics/" class="focus-ring hover:text-ink">主题</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{topic.title}</span>
+      </nav>
+      <h1 class="mt-6 font-serif text-[clamp(2.5rem,5vw,3.75rem)] font-[540] leading-[1.05] tracking-[-0.03em] text-ink-strong">
+        {topic.title}
+      </h1>
+      <p class="mono mt-3 text-[0.625rem] uppercase tracking-[0.14em] text-subtle">{topic.en}</p>
+      <p class="mt-5 max-w-[42rem] text-pretty text-[1.0625rem] leading-[1.8] text-muted">{topic.intro}</p>
+      <p class="mono mt-4 text-[0.6875rem] uppercase tracking-[0.14em] text-subtle">
+        共 {total} 条{summaryParts.length > 0 ? ` · ${summaryParts.join(' · ')}` : ''}
+      </p>
+    </header>
+
+    {
+      items.length > 0 ? (
+        <ul class="mt-10 max-w-[46rem]">
+          {items.map((item) => (
+            <li class="border-t border-line" data-reveal>
+              <div class="py-4">
+                <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                  <a
+                    href={item.href}
+                    class="focus-ring max-w-[36rem] text-pretty font-serif text-[1.0625rem] font-[540] leading-snug tracking-[-0.01em] text-ink-strong hover:text-accent-strong"
+                  >
+                    {item.title}
+                  </a>
+                  <span class="mono shrink-0 text-[0.6875rem] text-subtle">{item.kindLabel} · {item.dateLabel}</span>
+                </div>
+                <p class="mt-1.5 max-w-[62ch] text-pretty text-[0.9375rem] leading-[1.7] text-muted">
+                  {item.description}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div class="mt-10 max-w-[46rem] border-t border-line pt-5" data-reveal>
+          <p class="text-pretty text-[1rem] leading-[1.8] text-muted">
+            这个主题下的内容还不多，先把入口放这里。可以先按栏目看：
+          </p>
+          <div class="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+            <a href="/writing/" class="focus-ring inline-flex min-h-11 items-center gap-2 text-[0.875rem] text-muted hover:text-ink">写作</a>
+            <a href="/foreign-trade/" class="focus-ring inline-flex min-h-11 items-center gap-2 text-[0.875rem] text-muted hover:text-ink">外贸</a>
+            <a href="/build/" class="focus-ring inline-flex min-h-11 items-center gap-2 text-[0.875rem] text-muted hover:text-ink">建站笔记</a>
+            <a href="/works/" class="focus-ring inline-flex min-h-11 items-center gap-2 text-[0.875rem] text-muted hover:text-ink">作品</a>
+          </div>
+        </div>
+      )
+    }
+
+    {
+      items.length > 0 && items.length < 3 && (
+        <p class="mt-6 max-w-[46rem] text-[0.875rem] leading-[1.7] text-subtle">
+          这个主题目前只有 {items.length} 条，后面会随着写作、指南和建站笔记的更新继续补。
+        </p>
+      )
+    }
+
+    <!-- Other topics -->
+    <nav aria-label="其他主题" class="mt-12 max-w-[46rem] border-t border-line pt-5">
+      <p class="mono text-[0.6875rem] uppercase tracking-[0.14em] text-subtle">其他主题</p>
+      <div class="mt-3 flex flex-wrap gap-x-5 gap-y-1">
+        {
+          related.map((entry) => (
+            <a
+              href={`/topics/${entry.slug}/`}
+              class="focus-ring inline-flex min-h-11 items-center gap-2 text-[0.875rem] text-muted hover:text-ink"
+            >
+              {entry.title}
+              <span aria-hidden="true" class="text-[var(--faint)]">→</span>
+            </a>
+          ))
+        }
+        <a href="/topics/" class="focus-ring inline-flex min-h-11 items-center gap-2 text-[0.875rem] text-ink hover:text-accent-strong">
+          全部主题
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+</BaseLayout>

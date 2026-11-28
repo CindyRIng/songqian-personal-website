@@ -19,6 +19,8 @@ import NowStrip from '../components/home/NowStrip.astro';
 import WorksSection from '../components/home/WorksSection.astro';
 import WritingSection from '../components/home/WritingSection.astro';
 import type { WritingItem } from '../components/home/WritingSection.astro';
+import BuildSection from '../components/home/BuildSection.astro';
+import type { BuildNoteItem } from '../components/home/BuildSection.astro';
 import ReadingStrip from '../components/home/ReadingStrip.astro';
 import TimelineStrip from '../components/home/TimelineStrip.astro';
 import HomeMotion from '../components/home/HomeMotion.astro';
@@ -98,6 +100,25 @@ try {
 }
 
 /* -------------------------------------------------------------------------- */
+/* Build notes — zh-only collection (may be empty while content lands)         */
+/* -------------------------------------------------------------------------- */
+let buildNotes: BuildNoteItem[] = [];
+try {
+  const buildEntries = await getCollection('build', (entry) => entry.data.draft !== true);
+  buildNotes = buildEntries
+    .sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99))
+    .slice(0, 3)
+    .map((entry) => ({
+      title: entry.data.title,
+      description: entry.data.description,
+      keyword: entry.data.keywords?.[0] ?? '',
+      href: `/build/${entry.id}/`,
+    }));
+} catch {
+  buildNotes = [];
+}
+
+/* -------------------------------------------------------------------------- */
 /* Now — four current lines from the Lead-owned data module                   */
 /* -------------------------------------------------------------------------- */
 const nowRows = now.sections
@@ -133,6 +154,9 @@ const showNotes = lang === 'zh' && recentNotes.length > 0;
 const showReading = lang === 'zh' && deskBooks.length > 0;
 /* The trade cluster is Chinese-only (guides/hub/consulting are zh pages). */
 const showTrade = lang === 'zh';
+/* Build notes are Chinese-only too (distilled from a Chinese-language KB). */
+const showBuild = lang === 'zh';
+const buildVisible = buildNotes.length > 0;
 ---
 
 <div data-home class="home-page">
@@ -169,6 +193,8 @@ const showTrade = lang === 'zh';
   />
 
   <WritingSection lang={lang} posts={latestPosts} class="home-block" />
+
+  {showBuild && <BuildSection lang={lang} notes={buildVisible ? buildNotes : []} />}
 
   {showReading && <ReadingStrip lang={lang} books={deskBooks} />}
 

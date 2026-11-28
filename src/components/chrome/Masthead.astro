@@ -40,19 +40,26 @@ const items = [
   { href: '/about', label: t('nav.about') },
 ] as const;
 
-/* /notes, /reading and /now are Chinese-only pages (translated={false}):
- * they must never be localized to /en/..., and their own masthead hides the
- * English option instead of pointing at a 404. */
-const ZH_ONLY = ['/foreign-trade', '/consulting', '/notes', '/reading', '/now'];
+/* Chinese-only prefixes (translated={false}): the masthead must never
+ * localize links to them, and their own pages hide the English switch
+ * instead of pointing at a 404. Compared without trailing slashes. */
+const cleanHref = (href: string) => href.replace(/\/+$/, '') || '/';
+const ZH_ONLY = [
+  '/foreign-trade',
+  '/consulting',
+  '/build',
+  '/topics',
+  '/tools',
+  '/notes',
+  '/reading',
+  '/now',
+];
+const currentClean = cleanHref(currentPath);
 const isZhOnlyPath = ZH_ONLY.some(
-  (prefix) =>
-    currentPath === prefix ||
-    currentPath === `${prefix}/` ||
-    currentPath.startsWith(`${prefix}/`)
+  (prefix) => currentClean === prefix || currentClean.startsWith(`${prefix}/`)
 );
 /* zh-only destinations are exported with a trailing slash (their routes are
  * directories), and must never be localized. */
-const cleanHref = (href: string) => href.replace(/\/+$/, '') || '/';
 const zhOnlyHref = (href: string) => (href.endsWith('/') ? href : `${href}/`);
 const navHref = (href: string) => {
   const clean = cleanHref(href);

@@ -94,4 +94,24 @@ const guides = defineCollection({
   }),
 });
 
-export const collections = { posts, projects, guides };
+/**
+ * Build notes — an original reading notebook on building & ranking websites
+ * (methodology distilled from 哥飞's 2019–2026 articles; wording is Song Qian's
+ * own, with attribution on every page).
+ */
+const build = defineCollection({
+  loader: glob({ pattern: '**/*.mdx', base: './src/content/build' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    updated: z.coerce.date(),
+    keywords: z.array(z.string()).default([]),
+    order: z.number().default(99),
+    summary: z.array(z.string()).default([]),
+    faqs: z.array(z.object({ q: z.string(), a: z.string() })).default([]),
+    related: z.array(z.string()).default([]),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { posts, projects, guides, build };

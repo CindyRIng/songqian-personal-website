@@ -104,6 +104,17 @@ const articleJsonLd = {
   <div id="reading-progress" class="progress" aria-hidden="true"></div>
 
   <article class="post-enter">
+    <nav
+      aria-label="面包屑"
+      class="mono flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.6875rem] uppercase tracking-[0.12em] text-subtle"
+    >
+      <a href={localizePath('/', lang)} class="focus-ring hover:text-ink">{lang === 'zh' ? '首页' : 'Home'}</a>
+      <span aria-hidden="true">/</span>
+      <a href={writingHref} class="focus-ring hover:text-ink">{lang === 'zh' ? '写作' : 'Writing'}</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page" class="max-w-[26rem] truncate">{post.title}</span>
+    </nav>
+
     <a href={writingHref} class="back-link group">
       <Icon name="arrow-left" size={14} class="back-link-arrow" />
       <span>{t('writing.all')}</span>

@@ -81,6 +81,11 @@ export const copy = {
         en: 'Diary · 21 Oct 2026',
       } as L,
     },
+    buildTitle: { zh: '建站笔记', en: 'Build notes' } as L,
+    buildLede: {
+      zh: '读哥飞 867 篇文章后，我在自己的站上试了什么。',
+      en: "What I tried on my own site after reading 867 posts on building websites.",
+    } as L,
     tradeTitle: { zh: '外贸', en: 'Foreign trade' } as L,
     tradeLede: {
       zh: '外贸获客与客户管理，写给刚入行和正在带团队的人。',
