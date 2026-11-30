@@ -39,6 +39,16 @@ export function localizePath(path: string, lang: Locale): string {
 /** All localized variants of the current path, for hreflang + language switcher. */
 export function getAlternates(pathname: string): { lang: Locale; href: string }[] {
   const { path } = stripLocale(pathname);
+  /* English journal pieces are translations of /log/*. Mapping them directly
+   * avoids pointing hreflang and the language switch at /journal/* redirect
+   * stubs (which are noindex and waste crawl budget). */
+  if (path === '/journal' || path.startsWith('/journal/')) {
+    const zhPath = path.replace(/^\/journal/, '/log');
+    return locales.map((lang) => ({
+      lang,
+      href: localizePath(lang === 'zh' ? zhPath : path, lang),
+    }));
+  }
   return locales.map((lang) => ({ lang, href: localizePath(path, lang) }));
 }
 

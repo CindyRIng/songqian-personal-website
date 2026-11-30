@@ -216,7 +216,7 @@ E-E-A-T signals: first-person experience (2,700 calls / 3 deals / 6 self-built t
 
 ## Verification
 
-- 185 pages build clean; 0 broken internal links; 0 console errors; one `<h1>` per page.
+- 144 pages build clean; 0 broken internal links; 0 console errors; one `<h1>` per page.
 - CLS 0; no horizontal overflow at 320 / 390 / 768 / 1024 / 1440.
 - Keyboard walkthroughs on all interactive flows; reduced-motion and no-JS passes on every page type.
 

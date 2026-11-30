@@ -72,8 +72,12 @@ const pageTitle =
   page.currentPage > 1
     ? `${title} · ${t('common.pageOf', { n: page.currentPage, total: page.lastPage })}`
     : title;
+const pageDescription =
+  page.currentPage > 1
+    ? `${c(copy.meta.writingDescription, lang)} ${t('common.pageOf', { n: page.currentPage, total: page.lastPage })}`
+    : c(copy.meta.writingDescription, lang);
 ---
-<BaseLayout lang={lang} title={pageTitle} description={c(copy.meta.writingDescription, lang)} wide>
+<BaseLayout lang={lang} title={pageTitle} description={pageDescription} wide>
   <Fragment slot="head">
     <script type="application/ld+json" set:html={JSON.stringify(listingJsonLd)} />
   </Fragment>
